@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexa-scriptguard"
 version = "0.5.0a1"
-description = "Experimental read-only shell-script static analyzer"
+description = "Experimental local static analysis for Bash and Python with evidence correlation and System Impact & Trust Analysis (SITA)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -15,6 +15,19 @@ dependencies = [
 ]
 license = "MIT"
 authors = [{name = "NextGenAI Infinity"}]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/romim127/NEXA-ScriptGuard"
+Source = "https://github.com/romim127/NEXA-ScriptGuard"
+Issues = "https://github.com/romim127/NEXA-ScriptGuard/issues"
+Documentation = "https://github.com/romim127/NEXA-ScriptGuard/tree/main/docs"
 
 [project.optional-dependencies]
 test = ["jsonschema>=4.23,<5"]
@@ -26,6 +39,7 @@ nexa-scriptguard-gui = "nexa_scriptguard.gui:main"
 
 [tool.setuptools]
 packages = ["nexa_scriptguard"]
+include-package-data = false
 [tool.setuptools.package-data]
 nexa_scriptguard = [
     "bash.json", "python_rules.json",
