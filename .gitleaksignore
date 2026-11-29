@@ -1,0 +1,7 @@
+# Reviewed historical fingerprints for synthetic redaction fixtures.
+568268de21eac6fc67ecf694a2fcef6d75838087:tests/test_analysis_core.py:generic-api-key:172
+568268de21eac6fc67ecf694a2fcef6d75838087:tests/test_redaction.py:generic-api-key:19
+568268de21eac6fc67ecf694a2fcef6d75838087:tests/test_redaction.py:generic-api-key:89
+5374492b80ce15929dfda0b4108199f86e8c02a1:tests/test_redaction.py:generic-api-key:19
+5374492b80ce15929dfda0b4108199f86e8c02a1:tests/test_redaction.py:generic-api-key:89
+809667d51f664b4843e6d09e8a499de75f48ee8e:tests/test_analysis_core.py:generic-api-key:172

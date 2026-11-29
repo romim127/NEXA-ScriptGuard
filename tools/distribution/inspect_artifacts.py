@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -18,7 +19,9 @@ def inspect(output):
         digest, name = line.split("  ", 1)
         assert Path(name).name == name
         assert hashlib.sha256(output.joinpath(name).read_bytes()).hexdigest() == digest
-    shield = Path("nexa_scriptguard/gui_assets/infinity-shield.svg").read_bytes()
+    commit = output.joinpath("SOURCE_COMMIT").read_text(encoding="ascii").strip()
+    assert re.fullmatch(r"[0-9a-f]{40}", commit)
+    shield = subprocess.check_output(["git", "show", f"{commit}:nexa_scriptguard/gui_assets/infinity-shield.svg"])
     required = {"analysis.py", "python_analysis.py", "bash.json", "python_rules.json", "impact.py",
                 "gui_assets/infinity-shield.svg", "gui_assets/modern/phase4.js",
                 "gui_assets/modern/phase4.css", "gui_assets/modern/THIRD_PARTY_LICENSES.md"}
