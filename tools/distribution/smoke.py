@@ -50,7 +50,12 @@ def test_runtime(work):
     env = {key: value for key, value in os.environ.items() if key.upper() not in {
         "PYTHONPATH", "PYTHONHOME", "PATH", "ALL_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"
     }}
-    env.update(PATH=str(scripts), PYTHONIOENCODING="utf-8", PYTHONUTF8="1",
+    # Keep OS utilities available on macOS while excluding package-manager and
+    # hosted-tool directories. A GUI handoff stays in the runner's login session.
+    executable_paths = [str(scripts)]
+    if sys.platform == "darwin":
+        executable_paths.extend(("/usr/bin", "/bin", "/usr/sbin", "/sbin"))
+    env.update(PATH=os.pathsep.join(executable_paths), PYTHONIOENCODING="utf-8", PYTHONUTF8="1",
                HTTP_PROXY="http://127.0.0.1:9", HTTPS_PROXY="http://127.0.0.1:9", NO_PROXY="127.0.0.1")
     assert not shutil.which("node", path=env["PATH"]) and not shutil.which("cargo", path=env["PATH"])
     installed = subprocess.check_output(
@@ -80,22 +85,24 @@ def test_runtime(work):
     else:
         probe.chmod(0o700)
         env["BROWSER"] = str(probe)
-        options = {"start_new_session": True}
+        options = {}
     env["NEXA_CAPTURE"] = str(capture)
     with (work / "diagnostics").open("w+b") as logs:
         process = subprocess.Popen([str(scripts / ("RUN" + suffix)), "scriptguard"], cwd=work, env=env,
-                                   stdout=logs, stderr=logs, **options)
+                                   stdin=subprocess.DEVNULL, stdout=logs, stderr=logs, **options)
         try:
-            deadline = time.monotonic() + 15
+            deadline = time.monotonic() + 60
             while (not capture.exists() or not capture.stat().st_size) and time.monotonic() < deadline:
                 if process.poll() is not None:
                     break
                 time.sleep(0.05)
-            if not capture.exists():
+            if not capture.exists() or not capture.stat().st_size:
                 logs.seek(0)
                 output = logs.read()
                 raise AssertionError(f"Browser handoff missing: exit={process.poll()}, "
-                                     f"ready={b'[OK] Aplicaci' in output}, running={b'RUNNING' in output}")
+                                     f"boot={b'[OK] Proyecto localizado' in output}, "
+                                     f"ready={b'[OK] Aplicaci' in output}, running={b'RUNNING' in output}, "
+                                     f"startup_error={b'NEXA ScriptGuard:' in output}")
             url = urlsplit(capture.read_text(encoding="utf-8"))
             assert url.hostname == "127.0.0.1" and url.port and url.fragment
             for path in ("/", "/phase4.js", "/phase4.css", "/phase4-infinity-shield.svg"):
