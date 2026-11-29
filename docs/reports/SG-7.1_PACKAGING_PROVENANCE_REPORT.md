@@ -200,3 +200,30 @@ Archivos de la revisión: workflows de distribución y procedencia,
 trazabilidad y pendientes. El build canónico publica en el resumen
 de su job los digests exactos de la corrida. Los hashes de SG-7.1
 anteriores se mantienen como evidencia histórica.
+
+Dos builds locales independientes desde
+`a4b682495e40f812a4b6d8ff829f91e7307628fc` obtuvieron estos SHA-256, con
+Windows x64, Python 3.14.3 y Node 24.14.1.
+
+| Candidato | SHA-256 |
+| --- | --- |
+| Wheel | `47d89fa67518e0736c3dd6ee8a590132d380addf1a5d4a7d291ca487541706b4` |
+| Sdist | `681e7522545a6a75d6793a282bc702be2ee8295486b27f466c14773ec5efc29b` |
+| Demo | `8b64d596600a04d845c27f3636af50002825a01df4381d8701b9607915245018` |
+| SOURCE_COMMIT | `20fb567bfd9ea81f6eae95e1589f15944d00a180230b4553559aa51e95fb9ed6` |
+
+Comandos de regresión: `python -m unittest discover -s tests -q` (104
+aprobadas, 2 omitidas), `cargo test --locked --offline --all-targets`
+(6 aprobadas), `cargo fmt -- --check`, `cargo clippy --locked --offline`,
+`npm run typecheck`, `npm run lint` y `npm test` (10 aprobadas). Los
+comandos de empaquetado, SBOM e inspección se repitieron con el candidato.
+También se cotejó el digest Linux de Gitleaks con el manifiesto oficial
+de la release. Los tres esquemas originales pasaron y cada copia con un
+byte adicional fue rechazada.
+
+Playwright sobre el wheel independiente obtuvo siete aprobadas y una
+omitida por requerir un archivo de aceptación externo. Pasaron los
+once criterios funcionales con fixtures sintéticos. `smoke.py` obtuvo
+cierre Ctrl+C, Bash, Python, SITA y los tres formatos en Windows x64.
+`pip check`, las dos SCA y Gitleaks pasaron. Las SCA informaron cero
+vulnerabilidades conocidas para las resoluciones probadas.
