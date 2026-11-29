@@ -1,6 +1,7 @@
 """Create CycloneDX 1.5 inventories and validate against pinned schemas."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,8 +16,13 @@ from packaging.utils import canonicalize_name
 from referencing import Registry, Resource
 
 SCHEMA_REV = "c320fc0f0b46873864927d9d5684eea7ba439728"
-SCHEMA_NAMES = ("bom-1.5.schema.json", "spdx.schema.json", "jsf-0.82.schema.json")
+SCHEMA_DIGESTS = {
+    "bom-1.5.schema.json": "067f7824b08653839ea050ae9e09ca48375eadc2652b0e2a299476e7db90335b",
+    "spdx.schema.json": "4f6e2b05c05d26a4f2dc5879fbc2fca94b0a28db46289d0c51345621b71cfbfc",
+    "jsf-0.82.schema.json": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae",
+}
 BASE = "http://cyclonedx.org/schema/"
+ROOT_SCHEMA = "bom-1.5.schema.json"
 
 
 def capture(*command):
@@ -34,7 +40,7 @@ def component(name, release, ecosystem, kind="library", license_id=None):
 
 def document(root, components, edges):
     return {
-        "$schema": BASE + SCHEMA_NAMES[0], "bomFormat": "CycloneDX", "specVersion": "1.5",
+        "$schema": BASE + ROOT_SCHEMA, "bomFormat": "CycloneDX", "specVersion": "1.5",
         "version": 1, "metadata": {"component": root},
         "components": sorted(components, key=lambda item: item["bom-ref"]),
         "dependencies": [{"ref": source, "dependsOn": sorted(targets)}
@@ -100,17 +106,23 @@ def rust_bom():
     return document(components[root_id], [item for key, item in components.items() if key != root_id], edges)
 
 
+def verified_schema(name, content):
+    if hashlib.sha256(content).hexdigest() != SCHEMA_DIGESTS[name]:
+        raise ValueError(f"CycloneDX schema digest mismatch: {name}")
+    return json.loads(content)
+
+
 def validator():
     schemas = {}
-    for name in SCHEMA_NAMES:
+    for name in SCHEMA_DIGESTS:
         url = f"https://raw.githubusercontent.com/CycloneDX/specification/{SCHEMA_REV}/schema/{name}"
         with urlopen(url, timeout=30) as response:
-            schemas[name] = json.load(response)
+            schemas[name] = verified_schema(name, response.read(2 * 1024 * 1024 + 1))
     registry = Registry().with_resources(
         (scheme + "://cyclonedx.org/schema/" + name, Resource.from_contents(schema))
         for name, schema in schemas.items() for scheme in ("http", "https")
     )
-    return Draft7Validator(schemas[SCHEMA_NAMES[0]], registry=registry)
+    return Draft7Validator(schemas[ROOT_SCHEMA], registry=registry)
 
 
 if __name__ == "__main__":

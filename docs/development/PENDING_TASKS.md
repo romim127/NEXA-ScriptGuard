@@ -12,3 +12,7 @@ Fase 7 mantiene pendientes la revisión de accesibilidad y guías (7.2),
 la validación y autorización del alojamiento (7.3) y la aceptación de
 una primera prerelease (7.4). Las attestations del candidato se
 verificarán desde un contexto de `main` autorizado.
+
+Tras SG-7.1-HARDEN quedan pendientes la emisión efectiva de la procedencia,
+la migración de pines de Actions con metadatos Node 20 y el lock con
+hashes de herramientas de distribución por entorno.

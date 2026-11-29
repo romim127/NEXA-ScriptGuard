@@ -123,3 +123,80 @@ NEXA-Infinity `6bedae123115552125c7d76f82501edf82bc141b` y al commit
 del archivo `b308f893cd07b4a878cc0e9e3fa8edeb29703127`. SG-7.2
 conserva la evaluación integral de accesibilidad. La semántica del
 motor, SITA y PY-004 quedan fuera de los cambios de empaquetado.
+
+## SG-7.1-HARDEN-001 · Procedencia de builds confiables
+
+La validación produce el SHA fuente, el digest del manifiesto y el ID
+y digest del artefacto de Actions. Su nombre incluye ejecución e intento.
+El firmante limita el contexto a `push` en `refs/heads/main` del repositorio
+autorizado, exige que el SHA del contexto, el workflow, el checkout y la
+validación coincidan y compara el metadato REST del artefacto con la
+ejecución y los valores devueltos por el productor. La descarga selecciona
+el ID exacto en la misma ejecución. Un reintento parcial que reutilice un
+candidato de otro intento se rechaza. En ese caso se repite la ejecución
+completa.
+
+`tools/distribution/provenance.py` exige nueve archivos regulares, ocho
+entradas únicas en `SHA256SUMS`, el `SOURCE_COMMIT` exacto y la conformidad
+del manifiesto y todos sus digests. Rechaza archivos omitidos, adicionales,
+entradas duplicadas y enlaces simbólicos. El manifiesto queda fuera de su
+propia lista y se coteja con el digest que entregó el job de validación.
+
+Se comprobó localmente la sintaxis de `gh attestation verify` con GitHub
+CLI 2.92.0. El workflow comprueba los flags en su runner antes de firmar
+y verifica después cada firma por repositorio, workflow firmante, SHA y
+ref. El permiso `actions: read` permite consultar el artefacto. OIDC y
+`attestations: write` permanecen limitados al job de procedencia de main.
+La emisión y verificación criptográfica reales quedan pendientes de un
+merge autorizado. [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)
+
+## SG-7.1-HARDEN-002 · Dependencias de verificación
+
+- Gitleaks conserva v8.30.0. CI obtiene el archivo Linux x64 oficial,
+  coteja su SHA-256 `79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e`
+  con el valor publicado y extrae solo el ejecutable después de verificarlo.
+  El escaneo de historial sigue redactando al 100 % y conserva las seis
+  excepciones exactas de fixtures sintéticos. El hash fija los bytes del
+  archivo y no verifica quién lo compiló.
+- CycloneDX 1.5 mantiene la revisión
+  `c320fc0f0b46873864927d9d5684eea7ba439728`. Se verifican los bytes de
+  cada esquema antes de parsear JSON. Los prefijos de SHA-256 son
+  `067f7824` (BOM), `4f6e2b05` (SPDX) y `8bae002c` (JSF). Los
+  digests completos están en `tools/distribution/sbom.py`. Se evaluó
+  versionarlos localmente para evitar la dependencia de red. Se conserva
+  la descarga fijada por commit y hash. Una incorporación futura debe
+  conservar la licencia Apache-2.0 de la distribución del esquema,
+  los avisos JSF y revisar la procedencia del esquema auxiliar SPDX.
+- Se fijan las dependencias directas de herramientas en
+  `tools/distribution/requirements.txt`: build, setuptools, wheel,
+  packaging, pyproject-hooks, colorama condicionado a Windows,
+  jsonschema, referencing y pip-audit. Los transitivos siguen resueltos
+  dinámicamente. Incluyen attrs, jsonschema-specifications y rpds-py en
+  validación, y requests, CacheControl, rich, pip-api y
+  cyclonedx-python-lib en SCA. CI registra todas las versiones resueltas.
+  Un lock con hashes mejora repetibilidad, pero requiere generar y
+  mantener resoluciones por entorno, con los wheels nativos pertinentes.
+  Queda como refuerzo separado. No cambia ninguna dependencia de runtime.
+- CI anotó que los pines de checkout, setup-node, setup-python y
+  upload-artifact declaraban Node 20 y el runner los forzó a Node 24.
+  download-artifact v4 también declara Node 20 en sus metadatos. El
+  build del proyecto ya fija Node 24.14.1. Queda pendiente migrar
+  individualmente los pines a versiones que declaren Node 24 y repetir
+  la matriz. [Aviso observado](https://github.com/romim127/NEXA-ScriptGuard/actions/runs/46272084422/job/141375027196) ·
+  [Retirada de Node 20](https://github.blog/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/)
+
+## Regresión HARDEN
+
+`python -m unittest discover -s tools/distribution/tests -v` aprobó
+diez casos sintéticos. Se comprobaron el candidato válido, SHA fuente
+incorrecto, artefacto alterado, checksum incorrecto, archivo requerido
+ausente, archivo inesperado, archivo sin entrada, esquema alterado,
+contexto no autorizado y metadatos de otra ejecución. Los casos negativos
+utilizaron directorios temporales.
+
+Archivos de la revisión: workflows de distribución y procedencia,
+`provenance.py`, `inspect_artifacts.py`, `sbom.py`,
+`requirements.txt`, suite `tools/distribution/tests`, informe,
+trazabilidad y pendientes. El build canónico publica en el resumen
+de su job los digests exactos de la corrida. Los hashes de SG-7.1
+anteriores se mantienen como evidencia histórica.

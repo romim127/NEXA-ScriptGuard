@@ -7,9 +7,11 @@ import re
 import subprocess
 import sys
 import tarfile
+import tomllib
 import zipfile
 
 from build import checksums
+from provenance import verify_candidate
 
 
 def inspect(output):
@@ -66,4 +68,9 @@ if __name__ == "__main__":
     candidate = Path(sys.argv[1])
     if "--refresh-checksums" in sys.argv:
         checksums(candidate)
+        with Path("pyproject.toml").open("rb") as stream:
+            version = tomllib.load(stream)["project"]["version"]
+        sha = candidate.joinpath("SOURCE_COMMIT").read_text(encoding="ascii").strip()
+        manifest_digest = hashlib.sha256(candidate.joinpath("SHA256SUMS").read_bytes()).hexdigest()
+        verify_candidate(candidate, sha, manifest_digest, version)
     inspect(candidate)
