@@ -19,3 +19,8 @@ existentes. La referencia anterior se sirve en `/legacy`.
 Fase 5 implementa filtros, búsqueda, orden, evidencia expandible, navegación por línea, metadatos reales del archivo, enlaces SARIF y demo estática. La suite compara React y legacy. El experimento WASM solo mide muestras acotadas de Python y Bash e inspecciona el helper Rust compilado. [Matriz](PHASE_5_PARITY.md) · [ADR 0005](../decisions/ADR-0005-STATIC-DEMO-WASM-PROBE.md)
 
 La rama de Fase 6 integra SITA en el motor Python, el dashboard moderno, el CLI y los reportes sintéticos. [Alcance](../architecture/SITA.md).
+
+La Fase 6 está integrada en `e528887`. SG-7.1 añade la construcción
+reproducible del candidato, inventarios y verificación de instalación.
+Los resultados y límites del control de procedencia figuran en el
+[informe SG-7.1](../reports/SG-7.1_PACKAGING_PROVENANCE_REPORT.md).

@@ -17,3 +17,9 @@ Ver [criterios de aceptación](ACCEPTANCE_CRITERIA.md), [requisitos funcionales]
 Fase 5 verifica equivalencia de campos, límites, teclado y descargas en [la matriz de paridad](../development/PHASE_5_PARITY.md). Las anclas `helpUri` del catálogo se cubren en `test_report_schemas.py`. El consumidor independiente se valida con Playwright.
 
 SITA-01 a SITA-03 se trazan a `tests/test_impact.py`, `tests/test_report_schemas.py` y `frontend/tests/e2e/local.spec.ts`. [Matriz](../architecture/SITA.md#matriz-de-reglas).
+
+NGI-STD-003 tiene como fuente normativa el repositorio NEXA-Infinity.
+Se consultó el árbol corporativo `6bedae123115552125c7d76f82501edf82bc141b`;
+el último commit del archivo fue `b308f893cd07b4a878cc0e9e3fa8edeb29703127`.
+UX-002 sigue trazado a SG-UI-001. La evaluación integral UX/WCAG pertenece
+a SG-7.2. [Estándar corporativo](https://github.com/romim127/NEXA-Infinity/blob/6bedae123115552125c7d76f82501edf82bc141b/docs/governance/NGI-STD-003_UI_NAVIGATION_ACCESSIBILITY_STANDARD.md)
