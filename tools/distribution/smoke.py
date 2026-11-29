@@ -65,11 +65,23 @@ def test_runtime(work):
     assert b"PY-001" in cli
     capture = work / "browser.txt"
     probe = work / "probe.py"
-    probe.write_text("import os,sys\nfrom pathlib import Path\n"
+    probe.write_text(f"#!{sys.executable}\nimport os,sys\nfrom pathlib import Path\n"
                      "Path(os.environ['NEXA_CAPTURE']).write_text(sys.argv[1], encoding='utf-8')\n",
                      encoding="utf-8")
-    env.update(BROWSER=f'"{Path(sys.executable).as_posix()}" "{probe.as_posix()}" %s', NEXA_CAPTURE=str(capture))
-    options = {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt" else {"start_new_session": True}
+    if os.name == "nt":
+        env["BROWSER"] = f'"{Path(sys.executable).as_posix()}" "{probe.as_posix()}" %s'
+        # Git Bash and other hosts can leave an inherited ignore-Ctrl+C bit.
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        if not kernel.SetConsoleCtrlHandler(None, False):
+            raise ctypes.WinError(ctypes.get_last_error())
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        options = {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": startup}
+    else:
+        probe.chmod(0o700)
+        env["BROWSER"] = str(probe)
+        options = {"start_new_session": True}
+    env["NEXA_CAPTURE"] = str(capture)
     with (work / "diagnostics").open("w+b") as logs:
         process = subprocess.Popen([str(scripts / ("RUN" + suffix)), "scriptguard"], cwd=work, env=env,
                                    stdout=logs, stderr=logs, **options)
@@ -79,7 +91,11 @@ def test_runtime(work):
                 if process.poll() is not None:
                     break
                 time.sleep(0.05)
-            assert capture.exists(), "Browser handoff did not occur."
+            if not capture.exists():
+                logs.seek(0)
+                output = logs.read()
+                raise AssertionError(f"Browser handoff missing: exit={process.poll()}, "
+                                     f"ready={b'[OK] Aplicaci' in output}, running={b'RUNNING' in output}")
             url = urlsplit(capture.read_text(encoding="utf-8"))
             assert url.hostname == "127.0.0.1" and url.port and url.fragment
             for path in ("/", "/phase4.js", "/phase4.css", "/phase4-infinity-shield.svg"):
