@@ -18,3 +18,6 @@ temporal al navegador.
 Las vistas de criticidad, regla, búsqueda y orden son proyecciones del reporte validado. Las exportaciones siguen leyendo el resultado vigente completo. La demo empaqueta fixtures y produce blobs locales sin recibir archivos de entrada.
 
 Después de la clasificación, SITA enlaza recursos con evidencia. La preparación del reporte invalida los rangos si cambia el texto visible. [Flujo SITA](SITA.md).
+## Superficies de lectura y distribución
+
+El resultado local pasa del análisis en loopback a la UI React o a /legacy y puede exportarse. La demo consume su reporte sintético versionado y sirve descargas estáticas. El HTML utiliza texto escapado en ambos modos. El inventario de partes distribuidas y sus metadatos de procedencia se verifican mediante el flujo de CI documentado en [SG-7.1](../reports/SG-7.1_PACKAGING_PROVENANCE_REPORT.md).

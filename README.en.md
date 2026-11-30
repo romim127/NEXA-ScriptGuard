@@ -30,7 +30,9 @@ In CMD use `run-windows.bat`. In Bash use `./run-linux.sh`. From another
 directory, use the launcher's path or install `RUN`.
 [Launch and installation instructions](docs/development/SETUP.md)
 
-The browser opens automatically; otherwise use the private URL printed in the console. Select a `.sh` or `.py` file, click **Analizar archivo**, and review the detected language, status, redacted evidence and recommendations. JSON, HTML and SARIF are offered as browser downloads. The analyzer does not execute the script and preserves incomplete status. Keep the console open; `Ctrl+C` stops the server.
+Once installed, `RUN scriptguard` verifies the local session and opens the browser. The console displays the base address. If the browser fails to open, check the default browser and run the command again.
+
+Choose a `.sh` or `.py` file and click **Analizar archivo**. Review the status, findings and SITA before exporting JSON, HTML or SARIF. Keep the terminal open and use `Ctrl+C` to stop the service. [User guide](docs/user/USER_GUIDE.md) · [Accessibility](docs/user/ACCESSIBILITY.md)
 
 The server binds only to `127.0.0.1` on a random port and uses a session token: do not share the URL or console. Only the latest result is retained; if another tab runs a scan, the previous tab must scan again to export. The browser chooses the download location and handles name collisions; CLI no-overwrite guarantees do not apply to downloads. Redaction is best-effort, not a guarantee. The GUI uses the default budgets described below; time and memory are not hard quotas. An optional trusted Rust executable can be enabled using `--rust-helper`.
 

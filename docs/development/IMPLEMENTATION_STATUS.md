@@ -24,3 +24,6 @@ La Fase 6 está integrada en `e528887`. SG-7.1 añade la construcción
 reproducible del candidato, inventarios y verificación de instalación.
 Los resultados y límites del control de procedencia figuran en el
 [informe SG-7.1](../reports/SG-7.1_PACKAGING_PROVENANCE_REPORT.md).
+## SG-7.2 — Accesibilidad y documentación
+
+La rama de evaluación incorpora regresión axe/Playwright de la GUI local, demo, /legacy e informe HTML. La matriz, las capturas y las comprobaciones pendientes están en el [informe SG-7.2](../reports/SG-7.2_ACCESSIBILITY_DOCUMENTATION_REPORT.md). La aceptación y publicación requieren decisiones humanas independientes.

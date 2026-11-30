@@ -24,3 +24,6 @@ para validar la selección en ambas GUI. El límite sigue bajo control de
 Python y se comprueba también en `POST /analyze`.
 
 El contrato opcional de impacto 1.0 por hallazgo y sus límites se especifican en [SITA](SITA.md).
+## Presentación accesible de evidencia
+
+React comparte la estructura de navegación entre la modalidad local y la demo. El renderizador Python produce HTML estático y escapa la evidencia antes de insertarla como texto. El HTML exportado y la vista /legacy contienen el desplazamiento horizontal en el bloque enfocable. Las referencias SITA mantienen sus estados de rango exacto, línea verificable y ubicación no disponible. Los contratos JSON y SARIF conservan sus esquemas vigentes.

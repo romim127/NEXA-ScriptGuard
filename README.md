@@ -30,7 +30,9 @@ En CMD usá `run-windows.bat` y en Bash `./run-linux.sh`. Para iniciar desde
 cualquier directorio, indicá la ruta del lanzador o instalá `RUN`.
 [Instrucciones de arranque e instalación](docs/development/SETUP.md)
 
-Se abre el navegador; si no ocurre, copie la URL privada que aparece en la consola. Seleccione un `.sh` o `.py`, pulse **Analizar archivo** y revise el lenguaje, el estado, las evidencias redactadas y las recomendaciones. Los botones exportan JSON, HTML y SARIF mediante descargas del navegador. La interfaz usa el motor correspondiente, no ejecuta el script y conserva su estado incompleto. Mantenga la consola abierta; `Ctrl+C` detiene el servicio.
+Con el comando instalado, `RUN scriptguard` verifica la sesión y abre el navegador. La consola muestra la dirección base. Si la apertura falla, revisá el navegador predeterminado y volvé a ejecutar el comando.
+
+Seleccioná un `.sh` o `.py` y pulsá **Analizar archivo**. Revisá el estado, los hallazgos y SITA antes de exportar JSON, HTML o SARIF. Mantené la terminal abierta y usá `Ctrl+C` para detener el servidor. [Guía de usuario](docs/user/USER_GUIDE.md) · [Accesibilidad](docs/user/ACCESSIBILITY.md)
 
 El servidor escucha solo en `127.0.0.1`, en un puerto aleatorio, y utiliza un token de sesión: no comparta la URL ni la consola. Se conserva solo el último resultado; si otra pestaña inicia un análisis, la exportación anterior exige analizar de nuevo. El navegador decide el destino y cómo resolver colisiones al descargar; la garantía de no sobrescritura de la CLI no se aplica a estas descargas. La redacción es heurística, no garantiza eliminar todos los secretos. Los límites de la GUI usan los valores predeterminados descritos abajo y el tiempo/memoria no son cuotas duras. El helper opcional puede habilitarse con `--rust-helper` seguido de la ruta a un ejecutable Rust de confianza.
 

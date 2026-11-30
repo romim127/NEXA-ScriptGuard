@@ -28,3 +28,6 @@ SG-7.1-HARDEN-001 se traza a la comprobación del contexto, metadatos y
 manifiesto en `tools/distribution/provenance.py`. HARDEN-002 se traza
 a los hashes de Gitleaks y CycloneDX y al inventario de herramientas.
 [Informe](../reports/SG-7.1_PACKAGING_PROVENANCE_REPORT.md#sg-71-harden-001--procedencia-de-builds-confiables)
+## SG-7.2 · NGI-STD-003 y WCAG 2.2
+
+UX-001 a UX-012 se vinculan con las superficies React, demo, /legacy y HTML exportado mediante la [matriz SG-7.2](../reports/SG-7.2_ACCESSIBILITY_DOCUMENTATION_REPORT.md). Las pruebas se encuentran en `frontend/tests/e2e/local.spec.ts`. La matriz conserva los estados parciales y las comprobaciones humanas pendientes.

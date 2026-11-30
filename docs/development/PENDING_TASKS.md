@@ -16,3 +16,7 @@ verificarán desde un contexto de `main` autorizado.
 Tras SG-7.1-HARDEN quedan pendientes la emisión efectiva de la procedencia,
 la migración de pines de Actions con metadatos Node 20 y el lock con
 hashes de herramientas de distribución por entorno.
+## Seguimiento de SG-7.2
+
+- Completar aceptación humana con lector de pantalla, navegación táctil real y revisión de contraste y foco en todos los estados aplicables. Usar [el procedimiento de aceptación](../user/ACCESSIBILITY.md).
+- Registrar los resultados de la revisión humana antes de emitir una declaración de conformidad o aprobar la preparación para publicación.
