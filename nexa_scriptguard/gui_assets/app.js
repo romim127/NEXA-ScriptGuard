@@ -37,7 +37,11 @@ function showFinding(finding) {
   const location = finding.location.start;
   card.append(element("div", "metadata", `LÍNEA ${location.line} · COLUMNA ${location.column} · CONFIANZA: ${finding.confidence}`));
   card.append(element("h3", "", "INSTRUCCIÓN DETECTADA"));
-  card.append(element("pre", "instruction", `${String(location.line).padStart(4, "0")} │ ${finding.instruction}`));
+  const instruction = element("pre", "instruction", `${String(location.line).padStart(4, "0")} │ ${finding.instruction}`);
+  instruction.tabIndex = 0;
+  instruction.setAttribute("role", "region");
+  instruction.setAttribute("aria-label", "Instrucción detectada");
+  card.append(instruction);
   detail(card, "EVIDENCIA COMPARTIBLE", finding.evidence.shared);
   detail(card, "CONTEXTO", [...finding.context.before, ...finding.context.after].join("\n") || "Sin contexto adicional.");
   if (finding.evidence.correlation.length) detail(card, "CORRELACIÓN", JSON.stringify(finding.evidence.correlation, null, 2));

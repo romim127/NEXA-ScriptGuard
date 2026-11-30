@@ -18,7 +18,12 @@
   max-width: 1380px;
   padding: clamp(14px, 2.4vw, 32px) clamp(14px, 3vw, 40px) 48px;
 }
-.demo-banner + main section[id] { scroll-margin-top: 64px; }
+.scriptguard-page:has(.demo-banner) { scroll-padding-block-start: 4.5rem; }
+.scriptguard-dashboard summary {
+  min-block-size: 24px;
+  line-height: 1.6;
+}
+.scriptguard-dashboard [tabindex="-1"]:focus-visible { outline-offset: 2px; }
 .scriptguard-dashboard > header {
   align-items: start;
   gap: clamp(12px, 2vw, 24px);

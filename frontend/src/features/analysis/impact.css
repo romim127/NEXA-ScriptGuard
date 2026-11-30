@@ -38,5 +38,6 @@
   font: inherit;
   cursor: pointer;
   text-align: start;
+  min-block-size: 24px;
 }
 .sita-reference:focus-visible { outline: 2px solid #44def8; outline-offset: 2px; }

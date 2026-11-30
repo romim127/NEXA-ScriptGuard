@@ -5,10 +5,62 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { build } from 'vite';
+import axe from 'axe-core';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const probe = fileURLToPath(new URL('./browser_probe.py', import.meta.url)).replaceAll('\\', '/');
 const python = process.env.NEXA_PYTHON ?? 'python';
+
+const accessibilityViewports = [
+  { width: 320, height: 800 }, { width: 360, height: 800 }, { width: 390, height: 844 },
+  { width: 768, height: 1024 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 },
+];
+
+async function auditAccessibility(page: Page, surface: string) {
+  await page.evaluate(axe.source);
+  const results = await page.evaluate(async () => {
+    const engine = (window as Window & { axe?: typeof axe }).axe;
+    if (!engine) throw new Error('axe-core did not initialize');
+    return engine.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+  });
+  expect(results.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })), surface).toEqual([]);
+  console.log(`SG-7.2 axe ${surface}: ${results.passes.length} passes, manual checks: ${results.incomplete.map(item => item.id).join(', ')}`);
+}
+
+async function verifyReflow(page: Page, surface: string) {
+  for (const viewport of accessibilityViewports) {
+    await page.setViewportSize(viewport);
+    const sizes = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(sizes.document, `${surface} at ${viewport.width}px`).toBeLessThanOrEqual(sizes.viewport);
+    if (process.env.NEXA_A11Y_VISUAL_DIR && [390, 1366].includes(viewport.width)) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: join(process.env.NEXA_A11Y_VISUAL_DIR, `${surface}-${viewport.width}.png`),
+        fullPage: true });
+    }
+  }
+  await page.setViewportSize(accessibilityViewports[0]);
+  const spacing = await page.evaluate(() => {
+    const original = new Map<HTMLElement, string | null>();
+    for (const element of document.querySelectorAll<HTMLElement>('main, main :is(p, a, button, summary, label, dd, dt, input, select, h1, h2, h3, h4)')) {
+      original.set(element, element.getAttribute('style'));
+      element.style.setProperty('line-height', '1.5', 'important');
+      element.style.setProperty('letter-spacing', '0.12em', 'important');
+      element.style.setProperty('word-spacing', '0.16em', 'important');
+      if (element.tagName === 'P') element.style.setProperty('margin-bottom', '2em', 'important');
+    }
+    const sizes = [document.documentElement.scrollWidth, document.documentElement.clientWidth];
+    for (const [element, value] of original) {
+      if (value === null) element.removeAttribute('style');
+      else element.setAttribute('style', value);
+    }
+    return sizes;
+  });
+  expect(spacing[0], `${surface} at 320px with expanded text spacing`).toBeLessThanOrEqual(spacing[1]);
+  await page.setViewportSize(accessibilityViewports[accessibilityViewports.length - 1]);
+}
 
 async function service() {
   const folder = await mkdtemp(join(tmpdir(), 'nexa-e2e-'));
@@ -54,6 +106,72 @@ async function service() {
     throw error;
   }
 }
+
+test('SG-7.2: local and legacy keyboard, extensive Unicode evidence and exported HTML', async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const instance = await service();
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(instance.url.href);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#archivo')).toBeFocused();
+    await auditAccessibility(page, 'local empty');
+    const input = page.getByLabel('ARCHIVO DE SCRIPT PARA ANALIZAR');
+    const analyze = page.getByRole('button', { name: 'Analizar archivo' });
+    await input.setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('sample') });
+    await expect(page.getByRole('alert')).toContainText('Seleccione un archivo Bash');
+    const code = 'eval(\n    "á😀<script>window.executed=true</script>' + ' abc '.repeat(120) + '"\n)';
+    await input.setInputFiles({ name: 'synthetic.py', mimeType: 'text/plain', buffer: Buffer.from(code) });
+    await analyze.press('Enter');
+    await expect(page.locator('.rule')).toHaveText('PY-001');
+    await verifyReflow(page, 'local');
+    await auditAccessibility(page, 'local result');
+    await page.getByText('Ver impacto, confianza y evidencia').press('Enter');
+    await auditAccessibility(page, 'local expanded SITA');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exportar HTML' }).click();
+    const html = await readFile((await (await download).path())!, 'utf8');
+    const report = await context.newPage();
+    await report.setContent(html);
+    await verifyReflow(report, 'html');
+    await auditAccessibility(report, 'HTML export');
+    const instruction = report.getByRole('region', { name: 'Instrucción detectada' });
+    await instruction.focus();
+    await expect(instruction).toBeFocused();
+    expect(await instruction.textContent()).toBe(code);
+    expect(await report.locator('script').count()).toBe(0);
+    expect(await report.evaluate(() => 'executed' in window)).toBe(false);
+    expect(await instruction.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    await report.close();
+
+    const started = Date.now();
+    await input.setInputFiles({ name: 'many.py', mimeType: 'text/plain',
+      buffer: Buffer.from(Array.from({ length: 220 }, (_, index) => `eval("${index}")`).join('\n')) });
+    await analyze.click();
+    await expect(page.getByRole('article')).toHaveCount(220);
+    console.log(`SG-7.2 220 findings from file selection to visible: ${Date.now() - started} ms`);
+    await page.getByText('Ir a una ubicación detectada').press('Enter');
+    await page.getByRole('link', { name: /Línea 220,/ }).press('Enter');
+    await expect(page.locator('#finding-219')).toBeFocused();
+    await page.getByRole('searchbox').fill('eval("219")');
+    await expect(page.getByRole('article')).toHaveCount(1);
+
+    await page.goto(new URL('/legacy', instance.url).href);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#archivo')).toBeFocused();
+    await input.setInputFiles({ name: 'synthetic.py', mimeType: 'text/plain', buffer: Buffer.from(code) });
+    await analyze.click();
+    await expect(page.getByRole('region', { name: 'Instrucción detectada' })).toBeVisible();
+    await verifyReflow(page, 'legacy');
+    await auditAccessibility(page, 'legacy');
+  } finally {
+    await instance.stop();
+  }
+});
 
 test('local acceptance file completes analysis and exports in the same session', async ({ page }) => {
   const sample = process.env.NEXA_ACCEPTANCE_FILE;
@@ -394,13 +512,20 @@ test('premium demo fits each viewport and downloads only synthetic reports', asy
     }
   }
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#archivo')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('link', { name: 'Hallazgos', exact: true })).toBeFocused();
   const firstLink = page.getByRole('link', { name: 'Resumen' });
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+Tab');
   await expect(firstLink).toBeFocused();
   expect(await firstLink.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Hallazgos', exact: true })).toBeFocused();
-  await page.keyboard.press('Enter');
+  await page.getByRole('link', { name: 'Hallazgos', exact: true }).press('Enter');
   await expect(page).toHaveURL(/#hallazgos$/);
+  await expect(page.locator('#hallazgos')).toBeFocused();
+  expect(await page.locator('#hallazgos').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(40);
   await expect.poll(() => page.getByRole('note').evaluate(element => element.getBoundingClientRect().top)).toBe(0);
   await page.getByLabel('Criticidad').selectOption('MEDIUM');
   await expect(page.getByRole('article')).toHaveCount(1);
@@ -415,6 +540,8 @@ test('premium demo fits each viewport and downloads only synthetic reports', asy
   }
   await page.getByLabel('Criticidad').selectOption('');
   await verifyImpactNavigation(page, 'demo');
+  await verifyReflow(page, 'demo');
+  await auditAccessibility(page, 'demo');
   expect(requests).toEqual([]);
 });
 

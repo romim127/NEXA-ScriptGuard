@@ -257,31 +257,33 @@ def render_html(report):
             for line in finding["context"]["after"]
         )
         cards.append(f"""<article class="finding" style="--sev:{colors[finding['severity']]}">
-          <h2>⚠ {esc(finding['severity'])} · {esc(finding['rule_id'])} · {esc(finding['title'])}</h2>
+          <h3>⚠ {esc(finding['severity'])} · {esc(finding['rule_id'])} · {esc(finding['title'])}</h3>
           <p>Hallazgo {esc(finding['id'])} · LÍNEA {location['start']['line']} · COLUMNA {location['start']['column']}</p>
           <p>SHA-256 {esc(finding['sha256'])} · CONFIANZA {esc(finding['confidence'])} · ESTADO {esc(finding['status'])}</p>
           <p>{esc(finding['confidence_reason'])}</p>
-          <h3>INSTRUCCIÓN</h3><pre>{esc(finding['instruction'])}</pre>
-          <h3>CONTEXTO</h3><div>{before}<strong>Instrucción correlacionada:</strong>{after}</div>
-          <h3>FLUJO / CORRELACIÓN</h3><pre>{esc(json.dumps(finding['evidence']['correlation'], ensure_ascii=False))}</pre>
-          <details><summary>Impacto en el sistema y límites de confianza</summary><pre>{esc(_impact_text(finding))}</pre></details>
-          <h3>ANÁLISIS</h3><p>{esc(finding['explanation'])}</p>
-          <h3>RECOMENDACIÓN</h3><p>{esc(finding['recommendation'])}</p>
-          <h3>VERIFICACIÓN — NO EJECUTADA</h3><ul>{checks}</ul>
+          <h4>INSTRUCCIÓN</h4><pre tabindex="0" role="region" aria-label="Instrucción detectada">{esc(finding['instruction'])}</pre>
+          <h4>CONTEXTO</h4><div>{before}<strong>Instrucción correlacionada:</strong>{after}</div>
+          <h4>FLUJO / CORRELACIÓN</h4><pre tabindex="0" role="region" aria-label="Flujo y correlación">{esc(json.dumps(finding['evidence']['correlation'], ensure_ascii=False))}</pre>
+          <details><summary>Impacto en el sistema y límites de confianza</summary><pre tabindex="0" role="region" aria-label="Evidencia SITA">{esc(_impact_text(finding))}</pre></details>
+          <h4>ANÁLISIS</h4><p>{esc(finding['explanation'])}</p>
+          <h4>RECOMENDACIÓN</h4><p>{esc(finding['recommendation'])}</p>
+          <h4>VERIFICACIÓN — NO EJECUTADA</h4><ul>{checks}</ul>
           <p>Limitaciones: {esc('; '.join(finding['limitations']))}</p></article>""")
     findings = "\n".join(cards) or "<p>Sin coincidencias; esto no garantiza seguridad.</p>"
     status = "COMPLETO" if report["complete"] else "INCOMPLETO"
     return f"""<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>NEXA ScriptGuard</title><style>
+    <title>Reporte de análisis — NEXA ScriptGuard</title><style>
     body{{background:radial-gradient(ellipse at top,#211039,#050912 65%);color:#f5f7ff;font:15px/1.6 system-ui,sans-serif;margin:0}}
-    main{{max-width:1080px;margin:auto;padding:35px}}header{{border-bottom:1px solid #00d9ff;padding:24px 0}}
+    main{{max-width:1080px;margin:auto;padding:clamp(14px,4vw,35px);overflow-wrap:anywhere}}header{{border-bottom:1px solid #00d9ff;padding:24px 0}}
     h1{{font-size:42px;color:#00d9ff}}.finding{{border:1px solid var(--sev);box-shadow:0 0 14px var(--sev);border-radius:18px;padding:22px;margin:25px 0;background:#080e1b}}
-    h2{{color:var(--sev)}}h3{{color:#00d9ff;font-size:13px;letter-spacing:.1em}}
-    pre{{background:#020711;border:1px solid #00b9ef;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px}}
-    </style><main><header><h1>♾ NEXA ScriptGuard</h1><p>NextGenAI Infinity · AI assists. Human verifies. Human decides.</p></header>
+    .finding h3{{color:var(--sev);font-size:1.5em}}h4{{color:#00d9ff;font-size:13px;letter-spacing:.1em}}
+    pre{{background:#020711;border:1px solid #00b9ef;padding:15px;white-space:pre;overflow-x:auto;overflow-wrap:normal;border-radius:9px}}
+    summary{{min-height:24px;cursor:pointer}}:focus-visible{{outline:2px solid #00d9ff;outline-offset:3px}}
+    </style><main><header><h1>♾ NEXA ScriptGuard</h1><p lang="en">NextGenAI Infinity · AI assists. Human verifies. Human decides.</p></header>
     <p>Estado: {status} · Archivo: {esc(report['file'])} · SHA-256: {esc(report['sha256'])}</p>
     <p>Parser: {esc(report['parser'])} · Hallazgos: {len(report['findings'])}</p>
-    {findings}<p>Las verificaciones no se ejecutan. Los hallazgos requieren revisión humana.</p></main></html>"""
+    <section aria-labelledby="report-findings"><h2 id="report-findings">Hallazgos</h2>{findings}</section>
+    <p>Las verificaciones no se ejecutan. Los hallazgos requieren revisión humana.</p></main></html>"""
 
 
 def render_terminal(report, console):
