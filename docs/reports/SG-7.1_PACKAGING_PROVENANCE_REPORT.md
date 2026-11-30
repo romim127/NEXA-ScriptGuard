@@ -227,3 +227,24 @@ once criterios funcionales con fixtures sintéticos. `smoke.py` obtuvo
 cierre Ctrl+C, Bash, Python, SITA y los tres formatos en Windows x64.
 `pip check`, las dos SCA y Gitleaks pasaron. Las SCA informaron cero
 vulnerabilidades conocidas para las resoluciones probadas.
+## Evidencia posterior al merge
+
+La fuente de esta verificación es `5ca171a9fb36d41227884f2d14e07da76fe8f3ff`. Los resultados históricos anteriores siguen identificados por su propio SHA.
+
+| Workflow posterior al merge | Resultado |
+| --- | --- |
+| [Python](https://github.com/romim127/NEXA-ScriptGuard/actions/runs/46326356943) | SUCCESS |
+| [Rust](https://github.com/romim127/NEXA-ScriptGuard/actions/runs/46326357006) | SUCCESS |
+| [Frontend](https://github.com/romim127/NEXA-ScriptGuard/actions/runs/46326356954) | SUCCESS |
+| [Distribución y procedencia](https://github.com/romim127/NEXA-ScriptGuard/actions/runs/46326357024) | SUCCESS, ocho trabajos incluidos seis de instalación independiente |
+
+El [job attest](https://github.com/romim127/NEXA-ScriptGuard/actions/runs/46326357024/job/141546584514) registró GitHub CLI 2.105.0, validación de metadatos, validación del candidato y verificación individual exitosa de nueve subjects con certificado Public Good Sigstore. La ejecución registró una [attestation](https://github.com/romim127/NEXA-ScriptGuard/attestations/73818093) y una entrada en [Rekor](https://search.sigstore.dev?logIndex=4185848799).
+
+| Evidencia verificada localmente | SHA-256 |
+| --- | --- |
+| Archivo del artefacto 15336485744 | `69ddc40f95600d923552b04b268ca6da4c9f02933fdabe9882322c5e82895073` |
+| Manifiesto SHA256SUMS del candidato | `50975a41b6d84b7e3b5df1bb128726c1b5c61a84cedd40d48893839ff7935bb2` |
+
+Se descargó el artefacto en un entorno temporal y se verificaron el inventario, `SOURCE_COMMIT` y los digests del candidato. La verificación criptográfica se repitió de manera independiente sobre los nueve archivos con GitHub CLI 2.105.0. Se recuperaron los bundles públicos por digest desde la API de GitHub y las raíces de confianza con `gh attestation trusted-root`. La consulta inicial del emisor devolvió un error. Indicar explícitamente la raíz con `--custom-trusted-root` permitió verificar todos los archivos.
+
+El comando `gh attestation verify` se ejecutó por archivo con `--bundle`, `--custom-trusted-root`, `--repo romim127/NEXA-ScriptGuard`, `--signer-workflow romim127/NEXA-ScriptGuard/.github/workflows/distribution-provenance.yml`, `--source-digest 5ca171a9fb36d41227884f2d14e07da76fe8f3ff` y `--source-ref refs/heads/main`. El resultado JSON de la CLI confirmó el nombre y SHA-256 de cada subject. Los nueve archivos aprobaron. La comprobación del candidato se limitó a leer archivos y verificar metadatos, digests y firmas.

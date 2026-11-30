@@ -62,3 +62,6 @@ guardar capturas de ambos casos en 390 y 1366 px.
 [Capturas de la corrección](../reports/sg-ui-001)
 
 SITA agrega aserciones de CIA, incertidumbre, límites, redacción, Unicode, compatibilidad 1.0 y evidencia navegable en cinco anchos. [Contrato](../architecture/SITA.md).
+## Accesibilidad (SG-7.2)
+
+Ejecutar `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` y `npm run e2e` desde la raíz con Python de desarrollo, dependencias instaladas y Chromium de Playwright. `NEXA_PYTHON` admite una ruta absoluta al intérprete. `NEXA_RUN` puede apuntar a un launcher instalado en un entorno independiente. Las pruebas usan fixtures sintéticos. Para generar capturas, definir `NEXA_A11Y_VISUAL_DIR` como directorio absoluto; el procedimiento manual y los límites de axe están en [Accesibilidad](../user/ACCESSIBILITY.md).

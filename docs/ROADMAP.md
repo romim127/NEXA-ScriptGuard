@@ -51,3 +51,6 @@ objetivo; no se debe inferir compatibilidad por la mera disponibilidad de una
 función Python.
 
 La Fase 5 consolida la GUI local y separa la demo sintética del análisis web experimental. Preparar paridad de corpus, adaptación de Bash y mediciones de memoria antes de considerar un analizador web. [ADR 0005](decisions/ADR-0005-STATIC-DEMO-WASM-PROBE.md)
+## SG-7.2 — Revisión de accesibilidad
+
+La fase incorpora navegación por teclado, verificación responsive y documentación bilingüe. La decisión de avanzar a SG-7.3 se toma con las evidencias y pendientes del [informe SG-7.2](reports/SG-7.2_ACCESSIBILITY_DOCUMENTATION_REPORT.md).

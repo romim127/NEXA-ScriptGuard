@@ -23,3 +23,10 @@ anterior queda disponible en `/legacy`. [ADR 0004](../decisions/ADR-0004-REACT-L
 La Fase 5 agrega exploración de hallazgos en la GUI local y un consumidor independiente con fixtures estáticos. El análisis WASM integral continúa experimental. [ADR 0005](../decisions/ADR-0005-STATIC-DEMO-WASM-PROBE.md)
 
 SITA agrega una etapa local y acotada de interpretación de hallazgos clasificados. [Arquitectura y matriz](SITA.md).
+
+SG-7.2 aplica navegación por teclado a React y legacy y añade regiones
+enfocables para evidencia extensa en HTML exportado. La demo conserva el
+reporte precomputado. El wheel incluye recursos compilados y produce
+candidatos verificables mediante SBOM, checksums y attestations de main.
+[Distribución](../reports/SG-7.1_PACKAGING_PROVENANCE_REPORT.md) ·
+[Evaluación de accesibilidad](../reports/SG-7.2_ACCESSIBILITY_DOCUMENTATION_REPORT.md)

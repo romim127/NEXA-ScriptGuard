@@ -99,23 +99,24 @@ export function App(props: AppProps) {
     disabled={!report || pending !== null} onExport={exportResult} />;
 
   return <>
-    {demo && <p className="demo-banner" role="note">DEMO MODE — SYNTHETIC DATA</p>}
+    <a className="skip-link" href="#archivo">Saltar al contenido</a>
+    {demo && <p className="demo-banner" lang="en" role="note">DEMO MODE — SYNTHETIC DATA</p>}
     <Dashboard className="scriptguard-dashboard" header={<>
     <InfinityShield src={shield} alt="Escudo Infinity de NextGenAI" />
     <div>
       <h1>NEXA <b>ScriptGuard</b></h1>
-      <div className="subtitle">NEXTGENAI INFINITY · STATIC SECURITY ANALYZER</div>
-      <div className="motto">AI assists. Human verifies. Human decides.</div>
-      <p className="dashboard-creed">THERE IS NO FINAL VERSION. THERE IS ONLY EVOLUTION.</p>
+      <div className="subtitle" lang="en">NEXTGENAI INFINITY · STATIC SECURITY ANALYZER</div>
+      <div className="motto" lang="en">AI assists. Human verifies. Human decides.</div>
+      <p className="dashboard-creed" lang="en">THERE IS NO FINAL VERSION. THERE IS ONLY EVOLUTION.</p>
       <Sidebar label="Navegación del reporte" links={[
         { id: 'archivo', label: demo ? 'Resumen' : 'Archivo' },
-        { id: 'hallazgos', label: 'Hallazgos' },
         { id: 'exportaciones', label: 'Exportaciones' },
+        { id: 'hallazgos', label: 'Hallazgos' },
       ]} />
     </div>
   </>}>
     <div className="dashboard-overview">
-      <section className="dashboard-panel" id="archivo" aria-label={demo ? 'Resumen del reporte' : 'Archivo de análisis'}>
+      <section className="dashboard-panel" id="archivo" tabIndex={-1} aria-label={demo ? 'Resumen del reporte' : 'Archivo de análisis'}>
         {demo ? <h2>Resumen del reporte</h2> : <>
           <FileUploader label="ARCHIVO DE SCRIPT PARA ANALIZAR" accept=".sh,.py" disabled={pending !== null} onSelect={select}>
             <button type="button" onClick={analyze} disabled={!file || pending !== null || tooLarge || language === 'No compatible'}>
@@ -152,7 +153,7 @@ export function App(props: AppProps) {
         </details>
         </>}
       </section>
-      <section className="dashboard-panel" id="exportaciones" aria-labelledby="exports-title">
+      <section className="dashboard-panel" id="exportaciones" tabIndex={-1} aria-labelledby="exports-title">
         <h2 id="exports-title">Exportaciones</h2>
         <p className="notice">{demo ? 'Descargá el reporte sintético completo.'
           : report ? 'Descargá el reporte completo.' : 'El reporte estará disponible después de analizar un archivo.'}</p>
@@ -165,8 +166,8 @@ export function App(props: AppProps) {
         <p className="notice">Motores disponibles en la aplicación local.</p>
       </section>
     </div>
-    <section id="hallazgos" aria-label="Hallazgos">
-      <h2>Hallazgos</h2>
+    <section id="hallazgos" tabIndex={-1} aria-labelledby="findings-title">
+      <h2 id="findings-title">Hallazgos</h2>
       {!report && <p className="notice">Los hallazgos aparecerán acá después del análisis.</p>}
       {report?.incomplete_reasons.map((reason, index) => <p className="notice" key={index}>INCOMPLETO: {reason}</p>)}
       {!!report?.limitations.length && <details><summary>Limitaciones del análisis</summary>
