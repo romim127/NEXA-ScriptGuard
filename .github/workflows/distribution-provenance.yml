@@ -1,0 +1,61 @@
+name: distribution provenance
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.repository == 'romim127/NEXA-ScriptGuard' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    uses: ./.github/workflows/distribution.yml
+
+  attest:
+    needs: validate
+    if: github.repository == 'romim127/NEXA-ScriptGuard' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      VALIDATED_SOURCE: ${{ needs.validate.outputs.source }}
+      VALIDATED_ARTIFACT: ${{ needs.validate.outputs.artifact-id }}
+      VALIDATED_ARCHIVE_DIGEST: ${{ needs.validate.outputs.artifact-digest }}
+      VALIDATED_MANIFEST: ${{ needs.validate.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the trusted run and GitHub artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          [[ "$VALIDATED_ARTIFACT" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$VALIDATED_ARTIFACT" > "$RUNNER_TEMP/provenance-artifact.json"
+          python3 tools/distribution/provenance.py metadata "$RUNNER_TEMP/provenance-artifact.json"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.validate.outputs.artifact-id }}
+          github-token: ${{ github.token }}
+          repository: romim127/NEXA-ScriptGuard
+          run-id: ${{ github.run_id }}
+          merge-multiple: true
+          path: candidate
+      - name: Verify exact candidate inventory, source and digests
+        run: python3 tools/distribution/provenance.py candidate candidate
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: candidate/*
+      - name: Verify GitHub signatures for all candidate files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in candidate/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/distribution-provenance.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref refs/heads/main
+          done

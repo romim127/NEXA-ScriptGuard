@@ -7,3 +7,12 @@
 - Publicar la demo con conexión autorizada y realizar una auditoría integral de accesibilidad.
 
 SITA mantiene pendientes los rangos exactos en evidencia multilineal y fuera de contexto, las ubicaciones de propagación y la cobertura de dominios reservados. [Límites](../architecture/SITA.md).
+
+Fase 7 mantiene pendientes la revisión de accesibilidad y guías (7.2),
+la validación y autorización del alojamiento (7.3) y la aceptación de
+una primera prerelease (7.4). Las attestations del candidato se
+verificarán desde un contexto de `main` autorizado.
+
+Tras SG-7.1-HARDEN quedan pendientes la emisión efectiva de la procedencia,
+la migración de pines de Actions con metadatos Node 20 y el lock con
+hashes de herramientas de distribución por entorno.
