@@ -71,9 +71,15 @@ class SourceInspectionTests(unittest.TestCase):
                 capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                 encoding="utf-8", check=True,
             )
+            limited = subprocess.run(
+                [sys.executable, "-m", "nexa_scriptguard", str(path), "--inspect-source", "--max-output-bytes", "64"],
+                capture_output=True, text=True, encoding="utf-8",
+            )
         self.assertIn("Syntax and rules: not evaluated", process.stdout)
         self.assertIn("Unicode 16.0.0:", process.stdout)
         self.assertNotIn("synthetic sentinel", process.stdout + process.stderr)
+        self.assertEqual((limited.returncode, limited.stdout), (4, ""))
+        self.assertIn("Terminal output exceeds the 64-byte limit", limited.stderr)
 
     def test_unicode_snapshot_distinguishes_script_and_properties(self):
         snapshot = load_unicode_snapshot()

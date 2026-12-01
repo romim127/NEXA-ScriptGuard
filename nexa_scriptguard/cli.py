@@ -105,6 +105,8 @@ def main(argv=None):
         path for path in (args.json_path, args.html_path, args.sarif_path)
         if path is not None
     ]
+    if args.inspect_source and (output_paths or args.compat_heuristics or args.rust_helper or args.fail_on):
+        parser.error("--inspect-source cannot be combined with analysis options")
     try:
         destination_keys = []
         for path in output_paths:
@@ -114,38 +116,44 @@ def main(argv=None):
             raise OutputError("Report output paths must be distinct")
         source = read_source(args.script, limits)
         if args.inspect_source:
-            if output_paths or args.compat_heuristics or args.rust_helper or args.fail_on:
-                parser.error("--inspect-source cannot be combined with analysis options")
             inspection = inspect_source(source, limits)
-            print(f"SHA-256 {inspection.sha256} | {inspection.size} byte(s)")
-            print(f"Encoding: {inspection.encoding_status} ({inspection.encoding or 'undetermined'})")
+            rows = [
+                f"SHA-256 {inspection.sha256} | {inspection.size} byte(s)",
+                f"Encoding: {inspection.encoding_status} ({inspection.encoding or 'undetermined'})",
+            ]
             for label, spans in (
                 ("Read", inspection.read), ("Byte inspection", inspection.inspected),
                 ("Strict decoding", inspection.decoded),
             ):
                 count = covered_bytes(spans, inspection.size)
                 coverage = "not applicable" if count is None else f"{count}/{inspection.size}"
-                print(f"{label}: {coverage}")
+                rows.append(f"{label}: {coverage}")
             if inspection.bom:
-                print(f"BOM bytes: [0, {inspection.bom.end})")
+                rows.append(f"BOM bytes: [0, {inspection.bom.end})")
             if inspection.nul_byte_count is not None:
-                print(f"Zero bytes: {inspection.nul_byte_count}")
+                rows.append(f"Zero bytes: {inspection.nul_byte_count}")
             if inspection.error:
-                print(f"Decoding error bytes: [{inspection.error.start}, {inspection.error.end})")
+                rows.append(f"Decoding error bytes: [{inspection.error.start}, {inspection.error.end})")
             if inspection.reason:
-                print(inspection.reason)
+                rows.append(inspection.reason)
             summary = inspection.unicode_summary(limits.timeout_seconds) if args.unicode_summary else None
             if args.unicode_summary:
                 if summary is None:
-                    print("Unicode properties: not examined")
+                    rows.append("Unicode properties: not examined")
                 else:
                     state = "complete" if summary.complete else "time budget reached"
-                    print(f"Unicode {UCD_VERSION}: {summary.codepoints} code point(s) examined, {state}")
-                    print("Scripts (ISO 15924): " + (", ".join(f"{script}: {count}" for script, count in
-                                                              summary.script_counts) or "none"))
-                    print(f"Bidi controls: {summary.bidi_controls}")
-                    print(f"Default ignorable: {summary.default_ignorable}")
-            print("Syntax and rules: not evaluated")
+                    scripts = ", ".join(f"{script}: {count}" for script, count in summary.script_counts)
+                    rows.extend((
+                        f"Unicode {UCD_VERSION}: {summary.codepoints} code point(s) examined, {state}",
+                        f"Scripts (ISO 15924): {scripts or 'none'}",
+                        f"Bidi controls: {summary.bidi_controls}",
+                        f"Default ignorable: {summary.default_ignorable}",
+                    ))
+            rows.append("Syntax and rules: not evaluated")
+            terminal_output = "\n".join(rows) + "\n"
+            if len(terminal_output.encode("utf-8")) > limits.max_output_bytes:
+                raise OutputError(f"Terminal output exceeds the {limits.max_output_bytes}-byte limit")
+            sys.stdout.write(terminal_output)
             return 3 if inspection.reason or (summary and not summary.complete) else 0
         rust_helper = (
             args.rust_helper.expanduser().resolve(strict=True)
