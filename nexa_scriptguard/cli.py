@@ -20,6 +20,7 @@ from .reports import (
     validate_sarif,
 )
 from .rules import RULES_PATH
+from .source_inspection import covered_bytes, inspect_source
 
 
 def _limits(args):
@@ -40,6 +41,10 @@ def _make_parser():
         description="Read-only static Bash and Python analyzer; inspected scripts are never executed."
     )
     parser.add_argument("script", type=Path)
+    parser.add_argument(
+        "--inspect-source", action="store_true",
+        help="Report byte and encoding metadata without parsing or displaying source text.",
+    )
     for output_format in ("json", "html", "sarif"):
         parser.add_argument("--" + output_format, dest=output_format + "_path", type=Path)
     parser.add_argument("--view", choices=("neon", "plain"), default="neon")
@@ -101,6 +106,29 @@ def main(argv=None):
         if len(destination_keys) != len(set(destination_keys)):
             raise OutputError("Report output paths must be distinct")
         source = read_source(args.script, limits)
+        if args.inspect_source:
+            if output_paths or args.compat_heuristics or args.rust_helper or args.fail_on:
+                parser.error("--inspect-source cannot be combined with analysis options")
+            inspection = inspect_source(source, limits)
+            print(f"SHA-256 {inspection.sha256} | {inspection.size} byte(s)")
+            print(f"Encoding: {inspection.encoding_status} ({inspection.encoding or 'undetermined'})")
+            for label, spans in (
+                ("Read", inspection.read), ("Byte inspection", inspection.inspected),
+                ("Strict decoding", inspection.decoded),
+            ):
+                count = covered_bytes(spans, inspection.size)
+                coverage = "not applicable" if count is None else f"{count}/{inspection.size}"
+                print(f"{label}: {coverage}")
+            if inspection.bom:
+                print(f"BOM bytes: [0, {inspection.bom.end})")
+            if inspection.nul_byte_count is not None:
+                print(f"Zero bytes: {inspection.nul_byte_count}")
+            if inspection.error:
+                print(f"Decoding error bytes: [{inspection.error.start}, {inspection.error.end})")
+            if inspection.reason:
+                print(inspection.reason)
+            print("Syntax and rules: not evaluated")
+            return 0 if inspection.reason is None else 3
         rust_helper = (
             args.rust_helper.expanduser().resolve(strict=True)
             if args.rust_helper is not None else None
