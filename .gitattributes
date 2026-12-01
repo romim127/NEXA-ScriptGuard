@@ -4,3 +4,5 @@
 /nexa_scriptguard/gui_assets/infinity-shield.svg text eol=lf
 /frontend/demo/public/reports/* text eol=lf
 /frontend/index.html text eol=lf
+/nexa_scriptguard/unicode_resources/** -text
+/nexa_scriptguard/unicode_resources/16.0.0/PropertyValueAliases.txt whitespace=-blank-at-eol

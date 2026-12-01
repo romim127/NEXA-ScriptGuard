@@ -5,10 +5,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from time import monotonic
 
 from nexa_scriptguard.ingestion import InputError, Source
 from nexa_scriptguard.limits import ScanLimits
 from nexa_scriptguard.source_inspection import ByteInterval, covered_bytes, inspect_source
+from nexa_scriptguard.unicode_properties import load_unicode_snapshot, verified_resource
 
 
 class SourceInspectionTests(unittest.TestCase):
@@ -65,9 +67,30 @@ class SourceInspectionTests(unittest.TestCase):
             path = Path(directory) / "synthetic.py"
             path.write_bytes(b"raise AssertionError('synthetic sentinel')\n")
             process = subprocess.run(
-                [sys.executable, "-m", "nexa_scriptguard", str(path), "--inspect-source"],
+                [sys.executable, "-m", "nexa_scriptguard", str(path), "--inspect-source", "--unicode-summary"],
                 capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                 encoding="utf-8", check=True,
             )
         self.assertIn("Syntax and rules: not evaluated", process.stdout)
+        self.assertIn("Unicode 16.0.0:", process.stdout)
         self.assertNotIn("synthetic sentinel", process.stdout + process.stderr)
+
+    def test_unicode_snapshot_distinguishes_script_and_properties(self):
+        snapshot = load_unicode_snapshot()
+        for character, script in zip("aаΑاא字あア한अ🙂",
+                                     ("Latn", "Cyrl", "Grek", "Arab", "Hebr", "Hani", "Hira",
+                                      "Kana", "Hang", "Deva", "Zyyy")):
+            with self.subTest(character=character):
+                self.assertEqual(snapshot.properties(character).script, script)
+        self.assertEqual(snapshot.properties("ー").script_extensions, ("Hira", "Kana"))
+        control = chr(0x2067)
+        self.assertTrue(snapshot.properties(control).bidi_control)
+        self.assertTrue(snapshot.properties(control).default_ignorable)
+        self.assertFalse(snapshot.properties("א").bidi_control)
+        summary = snapshot.summarize("aа" + control, monotonic() + 10)
+        self.assertEqual((summary.codepoints, summary.bidi_controls, summary.complete), (3, 1, True))
+        self.assertFalse(snapshot.summarize("abc", monotonic() - 1).complete)
+
+    def test_unicode_snapshot_rejects_changed_data(self):
+        with self.assertRaisesRegex(ValueError, "Invalid Unicode snapshot"):
+            verified_resource("Scripts.txt", b"synthetic modified dataset")

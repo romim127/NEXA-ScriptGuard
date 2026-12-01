@@ -21,6 +21,7 @@ from .reports import (
 )
 from .rules import RULES_PATH
 from .source_inspection import covered_bytes, inspect_source
+from .unicode_properties import UCD_VERSION
 
 
 def _limits(args):
@@ -44,6 +45,10 @@ def _make_parser():
     parser.add_argument(
         "--inspect-source", action="store_true",
         help="Report byte and encoding metadata without parsing or displaying source text.",
+    )
+    parser.add_argument(
+        "--unicode-summary", action="store_true",
+        help="With --inspect-source, report aggregate Unicode properties from the pinned snapshot.",
     )
     for output_format in ("json", "html", "sarif"):
         parser.add_argument("--" + output_format, dest=output_format + "_path", type=Path)
@@ -89,6 +94,8 @@ def _make_parser():
 def main(argv=None):
     parser = _make_parser()
     args = parser.parse_args(argv)
+    if args.unicode_summary and not args.inspect_source:
+        parser.error("--unicode-summary requires --inspect-source")
     try:
         limits = _limits(args)
     except ValueError as exc:
@@ -127,8 +134,19 @@ def main(argv=None):
                 print(f"Decoding error bytes: [{inspection.error.start}, {inspection.error.end})")
             if inspection.reason:
                 print(inspection.reason)
+            summary = inspection.unicode_summary(limits.timeout_seconds) if args.unicode_summary else None
+            if args.unicode_summary:
+                if summary is None:
+                    print("Unicode properties: not examined")
+                else:
+                    state = "complete" if summary.complete else "time budget reached"
+                    print(f"Unicode {UCD_VERSION}: {summary.codepoints} code point(s) examined, {state}")
+                    print("Scripts (ISO 15924): " + (", ".join(f"{script}: {count}" for script, count in
+                                                              summary.script_counts) or "none"))
+                    print(f"Bidi controls: {summary.bidi_controls}")
+                    print(f"Default ignorable: {summary.default_ignorable}")
             print("Syntax and rules: not evaluated")
-            return 0 if inspection.reason is None else 3
+            return 3 if inspection.reason or (summary and not summary.complete) else 0
         rust_helper = (
             args.rust_helper.expanduser().resolve(strict=True)
             if args.rust_helper is not None else None

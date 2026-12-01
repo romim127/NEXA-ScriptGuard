@@ -43,6 +43,7 @@ include-package-data = false
 [tool.setuptools.package-data]
 nexa_scriptguard = [
     "bash.json", "python_rules.json",
+    "unicode_resources/16.0.0/*.txt",
     "gui_assets/*.html", "gui_assets/*.css", "gui_assets/*.js", "gui_assets/*.svg",
     "gui_assets/modern/*.html", "gui_assets/modern/*.css", "gui_assets/modern/*.js",
     "gui_assets/modern/*.svg", "gui_assets/modern/*.md",

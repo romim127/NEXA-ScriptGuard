@@ -9,6 +9,7 @@ import tokenize
 
 from .ingestion import InputError, Source
 from .limits import ScanLimits
+from .unicode_properties import UnicodeSummary, load_unicode_snapshot
 
 
 _BOMS = (
@@ -66,6 +67,12 @@ class SourceInspection:
     error: ByteInterval | None = None
     reason: str | None = None
     _text: str | None = field(default=None, repr=False, compare=False)
+
+    def unicode_summary(self, timeout_seconds: float) -> UnicodeSummary | None:
+        if self._text is None:
+            return None
+        deadline = monotonic() + timeout_seconds
+        return load_unicode_snapshot().summarize(self._text, deadline)
 
     def position(self, index: int) -> SourcePosition:
         """Map a decoded character boundary to the original byte snapshot."""
