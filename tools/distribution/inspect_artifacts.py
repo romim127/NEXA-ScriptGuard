@@ -25,7 +25,7 @@ def inspect(output):
     assert re.fullmatch(r"[0-9a-f]{40}", commit)
     shield = subprocess.check_output(["git", "show", f"{commit}:nexa_scriptguard/gui_assets/infinity-shield.svg"])
     required = {"analysis.py", "python_analysis.py", "bash.json", "python_rules.json", "impact.py",
-                "source_inspection.py", "unicode_properties.py",
+                "source_inspection.py", "source_coordinates.py", "character_context.py", "unicode_properties.py",
                 "gui_assets/infinity-shield.svg", "gui_assets/modern/phase4.js",
                 "gui_assets/modern/phase4.css", "gui_assets/modern/THIRD_PARTY_LICENSES.md"}
     unicode_dir = "nexa_scriptguard/unicode_resources/16.0.0"

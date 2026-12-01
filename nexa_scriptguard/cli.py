@@ -247,5 +247,9 @@ def main(argv=None):
             return 2
         return 0
     except (InputError, OutputError, OSError, ValueError) as exc:
-        print(f"NEXA ScriptGuard error: {exc}", file=sys.stderr)
+        if args.inspect_source and isinstance(exc, (InputError, OSError)) and not isinstance(exc, OutputError):
+            print("NEXA ScriptGuard error: source inspection could not read the input or its resources.",
+                  file=sys.stderr)
+        else:
+            print(f"NEXA ScriptGuard error: {exc}", file=sys.stderr)
         return 4

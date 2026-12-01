@@ -1,7 +1,9 @@
 """Internal byte and encoding inspection. Raw text is never serialized here."""
 from dataclasses import dataclass, field
 import codecs
+from functools import cached_property
 from hashlib import sha256
+from importlib.util import find_spec
 from io import BytesIO
 import re
 from time import monotonic
@@ -9,6 +11,7 @@ import tokenize
 
 from .ingestion import InputError, Source
 from .limits import ScanLimits
+from .source_coordinates import CoordinateIndex, SourcePosition
 from .unicode_properties import UnicodeSummary, load_unicode_snapshot
 
 
@@ -45,12 +48,10 @@ def covered_bytes(intervals: tuple[ByteInterval, ...], size: int) -> int | None:
 
 
 @dataclass(frozen=True)
-class SourcePosition:
-    offset: int
-    line: int  # One-based
-    codepoint_column: int  # Zero-based
-    utf8_column: int  # Zero-based, in normalized UTF-8 coordinates
-    utf16_column: int  # Zero-based, in UTF-16 units
+class LanguageSupport:
+    encoding: str  # Language encoding support, independent of successful decoding
+    tokenization: str
+    parsing: str
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,41 @@ class SourceInspection:
     error: ByteInterval | None = None
     reason: str | None = None
     _text: str | None = field(default=None, repr=False, compare=False)
+    _language: str = field(default="", repr=False)
+    _limits: ScanLimits = field(default_factory=ScanLimits, repr=False, compare=False)
+
+    @property
+    def representation_decoded(self) -> bool:
+        return self._text is not None
+
+    @property
+    def tool_encoding_support(self) -> str:
+        if self.encoding_status == "UNSUPPORTED":
+            return "unsupported"
+        if self.encoding is not None:
+            return "supported"
+        return "undetermined"
+
+    @property
+    def language_support(self) -> LanguageSupport:
+        if self._language not in {".py", ".sh"}:
+            return LanguageSupport("unknown", "unsupported", "unsupported")
+        if self._text is None:
+            return LanguageSupport("undetermined", "unavailable", "unavailable")
+        if self._language == ".py" and self.encoding in _DECLARED_CODECS:
+            return LanguageSupport("supported", "available", "available")
+        if self._language == ".sh" and self.encoding in {"ascii", "utf-8"}:
+            parser = "available" if find_spec("tree_sitter") and find_spec("tree_sitter_bash") else "unavailable"
+            return LanguageSupport("locale-dependent", "parser-coupled", parser)
+        encoding = "unsupported" if self._language == ".py" else "locale-dependent"
+        return LanguageSupport(encoding, "unsupported", "unsupported")
+
+    @cached_property
+    def coordinates(self) -> CoordinateIndex:
+        if self._text is None or self.encoding is None:
+            raise ValueError("Source has no verified decoding")
+        return CoordinateIndex(self._text, self.encoding, self.bom.end if self.bom else 0,
+                               self.size, self._limits)
 
     def unicode_summary(self, timeout_seconds: float) -> UnicodeSummary | None:
         if self._text is None:
@@ -76,19 +112,7 @@ class SourceInspection:
 
     def position(self, index: int) -> SourcePosition:
         """Map a decoded character boundary to the original byte snapshot."""
-        if self._text is None or self.encoding is None:
-            raise ValueError("Source has no verified decoding")
-        if not 0 <= index <= len(self._text):
-            raise ValueError("Character boundary outside decoded source")
-        prefix = self._text[:index]
-        # CRLF is one line break. CR, LF and no other controls delimit source lines.
-        logical = prefix.replace("\r\n", "\n").replace("\r", "\n")
-        line_text = logical.rsplit("\n", 1)[-1]
-        offset = (self.bom.end if self.bom else 0) + len(prefix.encode(self.encoding))
-        return SourcePosition(
-            offset, logical.count("\n") + 1, len(line_text),
-            len(line_text.encode("utf-8")), len(line_text.encode("utf-16-le")) // 2,
-        )
+        return self.coordinates.position(index)
 
 
 def inspect_source(source: Source, limits: ScanLimits | None = None) -> SourceInspection:
@@ -100,7 +124,8 @@ def inspect_source(source: Source, limits: ScanLimits | None = None) -> SourceIn
     if size > limits.max_input_bytes:
         raise InputError("Source snapshot exceeds the input byte limit")
     whole = (ByteInterval(0, size),) if size else ()
-    identity = dict(sha256=sha256(data).hexdigest(), size=size, read=whole)
+    identity = dict(sha256=sha256(data).hexdigest(), size=size, read=whole,
+                    _language=source.path.suffix.lower(), _limits=limits)
     if size > limits.max_memory_bytes // 8:
         return SourceInspection(
             **identity, encoding=None, encoding_status="RESOURCE_LIMIT_REACHED",
