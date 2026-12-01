@@ -28,3 +28,14 @@ SG-7.1-HARDEN-001 se traza a la comprobación del contexto, metadatos y
 manifiesto en `tools/distribution/provenance.py`. HARDEN-002 se traza
 a los hashes de Gitleaks y CycloneDX y al inventario de herramientas.
 [Informe](../reports/SG-7.1_PACKAGING_PROVENANCE_REPORT.md#sg-71-harden-001--procedencia-de-builds-confiables)
+
+## SG-FSCA-CIE-002
+
+| Requisito | Contrato y prueba |
+| --- | --- |
+| FSCA-002.1 | `source_coordinates.py`, pruebas de ida y vuelta y conexión con nodos AST y Tree-sitter reales |
+| FSCA-002.2 | `SourceInspection`, pruebas de declaraciones Python y UTF-16 decodificable sin contexto Bash |
+| CIE-002.1 | `character_context.py`, pruebas de equivalencia canónica, compatibilidad, contexto y bidi |
+| CIE-002.2 | Pruebas de CLI con dos procesos, rutas ausentes y representaciones alternativas |
+
+[Informe SG-7.2B](../reports/SG-7.2B_FSCA_CIE_IMPLEMENTATION_REPORT.md).

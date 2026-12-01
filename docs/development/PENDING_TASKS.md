@@ -16,3 +16,9 @@ verificarán desde un contexto de `main` autorizado.
 Tras SG-7.1-HARDEN quedan pendientes la emisión efectiva de la procedencia,
 la migración de pines de Actions con metadatos Node 20 y el lock con
 hashes de herramientas de distribución por entorno.
+
+## SG-FSCA-CIE-002
+
+- Verificar los vectores normativos completos y añadir políticas para confusables y grafemas. La revisión bidi actual cubre balance de controles explícitos dentro de regiones léxicas.
+- Diseñar y aprobar la redacción con rangos antes de exponer observaciones por carácter. Mantener la GUI React y SITA fuera del incremento actual.
+- Derivar cobertura de sintaxis y reglas de sus propias ejecuciones y denominadores. La detección de una dependencia de parser solo expresa disponibilidad estimada.

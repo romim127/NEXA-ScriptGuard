@@ -24,3 +24,11 @@ para validar la selección en ambas GUI. El límite sigue bajo control de
 Python y se comprueba también en `POST /analyze`.
 
 El contrato opcional de impacto 1.0 por hallazgo y sus límites se especifican en [SITA](SITA.md).
+
+## Contrato interno de coordenadas FSCA
+
+`SourceInspection.coordinates` construye un índice bajo demanda a partir del snapshot original con decodificación estricta. Los offsets originales y los índices de puntos de código tienen base cero. La línea lógica tiene base uno y las columnas base cero en puntos de código, bytes UTF-8 o unidades UTF-16. CR, LF y CRLF delimitan líneas lógicas. CRLF cuenta como una sola frontera y su posición intermedia solo se conserva como offset y frontera de puntos de código. El fin de archivo es una frontera válida. El BOM está fuera del texto decodificado y el índice cero señala el primer byte posterior al BOM.
+
+Python AST usa líneas lógicas y bytes UTF-8 aun para entradas declaradas en otro códec. Tree-sitter usa filas desde cero, LF como único salto y columnas en bytes originales, incluido un posible BOM en la primera fila. Los adaptadores rechazan columnas interiores de secuencias multibyte, unidades de un par sustituto, posiciones dentro del BOM y columnas fuera de la línea solicitada. La disponibilidad de un parser, el éxito de decodificación y la cobertura efectiva son estados separados.
+
+El contexto léxico entrega rangos originales de clases seleccionadas. Python usa `tokenize` y Bash usa el árbol Tree-sitter. Un resultado completo significa recorrido conforme al presupuesto, y no una validación de toda la gramática ni cobertura de reglas. La revisión bidi se limita a una región léxica y registra cierres ausentes, implícitos o sin apertura. No simula el orden visual. La comparación Unicode devuelve igualdad para cada forma y registra la versión de Unicode de Python. Las propiedades Script, Bidi_Control y Default_Ignorable provienen por separado del snapshot empaquetado.

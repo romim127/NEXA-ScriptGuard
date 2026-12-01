@@ -55,3 +55,13 @@ Quedan pendientes la normalización, la segmentación, la interpretación
 contextual de bidi y los mecanismos de UTS #39. La comparación de identidades
 deberá fijar una revisión y validar sus vectores antes de habilitar hallazgos.
 [UTS #39](https://www.unicode.org/reports/tr39/)
+
+## SG-FSCA-CIE-002 — Coordenadas y contexto
+
+Se verificó el punto de partida `6c1bbba43ccecfc3058c672a39cc22b0c6f42936` del PR #10 en borrador, con árbol limpio. Se añadió un índice de arreglos compactos para que las consultas no recodifiquen los prefijos completos. El módulo de contexto usa el snapshot 16.0.0 para propiedades e identifica la versión de Unicode de Python para comparaciones de normalización. No se incorporaron datasets o dependencias nuevas.
+
+El alcance probado incluye CR, LF, CRLF, BOM, CP1252, UTF-8/16/32, caracteres suplementarios y combinantes, entradas inválidas, posiciones exactas, contexto en Python y Bash, bidi anidado y mal formado y presupuestos. Una comparación de dos procesos verifica que el resumen público sea determinista para la misma entrada. Se verifica que la salida y los diagnósticos no expongan el contenido por carácter, su forma normalizada, hex, binario ni el nombre de un archivo inexistente. El análisis sigue siendo local y estático.
+
+Las rutas léxicas son iniciales. El detector de balance bidi no calcula niveles de presentación ni aplica todo UAX #9. Los tokens de cadenas interpoladas dependen de la versión de Python. La consulta de propiedades y la normalización tampoco equivalen a una detección contextual de confusables. Las etapas nativas no se pueden interrumpir dentro de una llamada. El presupuesto de memoria es estimado. [Coordenadas AST](https://docs.python.org/3/library/ast.html) · [Coordenadas Tree-sitter](https://tree-sitter.github.io/tree-sitter/using-parsers/2-basic-parsing.html)
+
+El resultado de distribución y regresión del incremento se vincula al [PR #10](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks).
