@@ -65,3 +65,18 @@ El alcance probado incluye CR, LF, CRLF, BOM, CP1252, UTF-8/16/32, caracteres su
 Las rutas léxicas son iniciales. El detector de balance bidi no calcula niveles de presentación ni aplica todo UAX #9. Los tokens de cadenas interpoladas dependen de la versión de Python. La consulta de propiedades y la normalización tampoco equivalen a una detección contextual de confusables. Las etapas nativas no se pueden interrumpir dentro de una llamada. El presupuesto de memoria es estimado. [Coordenadas AST](https://docs.python.org/3/library/ast.html) · [Coordenadas Tree-sitter](https://tree-sitter.github.io/tree-sitter/using-parsers/2-basic-parsing.html)
 
 El resultado de distribución y regresión del incremento se vincula al [PR #10](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks).
+
+## SG-FSCA-CIE-003 — Confundibles e identidad contextual
+
+Base verificada `f1dd08bdde4b9f711df0e4a5aa31dc82119da00c`, PR #10 en borrador. La implementación cubre exclusivamente la transformación lógica `internalSkeleton` de la sección 4 de UTS #39 revisión 30. Aplica NFD con datos Unicode 16.0.0, elimina Default_Ignorable_Code_Point, sustituye prototipos MA y aplica NFD de nuevo. El Bidi Algorithm, `bidiSkeleton`, los perfiles de restricción y las categorías plenas de confusabilidad quedan pendientes. Los datos de NFD son independientes del intérprete. La identidad NFKC de Python se verifica contra el AST del propio intérprete y su versión Unicode se registra aparte. [UTS #39, revisión 30](https://www.unicode.org/reports/tr39/tr39-30.html#Confusable_Detection)
+
+| Recurso Unicode 16.0.0 | SHA-256 |
+| --- | --- |
+| `confusables.txt` | `95bd0aad6dced5ebc63436f459c06ab21a8d107cd842fb57f5c3a1e91bca8611` |
+| `UnicodeData.txt` | `ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f` |
+
+Las tablas se descargaron de Unicode el 1 de diciembre de 2026. `UnicodeData.txt` y el archivo de pruebas se compararon con el mismo `UCD.zip` verificado. El código valida los hashes al cargar. Los archivos viajan con Unicode License V3 en wheel y sdist y se inventarían en CycloneDX 1.5. [Tabla MA oficial](https://www.unicode.org/Public/security/16.0.0/confusables.txt) · [UCD 16.0.0](https://www.unicode.org/Public/16.0.0/ucd/) · [Licencia](https://www.unicode.org/license.txt)
+
+La prueba local cubrió las 19.965 filas de `NormalizationTest.txt` con cinco invariantes NFD por fila. SHA-256 del archivo de referencia `d811971453e7075e1ad56fb1b301eece5aa80757b81f6156e74a1bfb3ae5ceb1`. La regresión versionada comprueba entradas MA, orden de combinantes, Hangul, ignorables, colisiones y diferencias contextuales, límites, reproducibilidad y ausencia de grafías en metadatos.
+
+Python reconoce destinos de asignaciones directas en el módulo y funciones. Bash reconoce tokens de variables, comandos y alias de grafía estática. Las expresiones dinámicas, destinos compuestos, símbolos de clases o importaciones y muchos ámbitos quedan fuera de la comparación. Una coincidencia lógica indica similitud potencial, sin estimar apariencia visual, intención ni ataque. La cobertura corresponde al adaptador limitado. No se amplían CLI, API ni formatos públicos. [Resultados de distribución y regresión](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks)

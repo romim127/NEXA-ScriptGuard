@@ -31,3 +31,9 @@ SITA-01 requiere recursos, límites, relaciones y dimensiones CIA trazables a ev
 - FSCA-002.2. Distinguir decodificación, soporte del códec por la herramienta y por el lenguaje, disponibilidad de tokenización/parser y cobertura medida.
 - CIE-002.1. Observar puntos de código y propiedades oficiales, comparar las cuatro formas de normalización y comprobar el anidamiento bidi por rango léxico.
 - CIE-002.2. Mantener agregada la salida pública, incluso con fuentes válidas que contienen información sensible.
+
+## SG-FSCA-CIE-003
+
+- CIE-003.1. Calcular `internalSkeleton` de UTS #39 revisión 30 sobre datos Unicode 16.0.0 íntegros.
+- CIE-003.2. Distinguir identidad NFKC de Python de similitud contextual, sin aplicar reglas Python a Bash.
+- CIE-003.3. Mantener privado el contenido de las grafías y las formas derivadas. Retener rangos y procedencia suficientes para revisión interna.

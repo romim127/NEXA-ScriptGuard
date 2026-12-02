@@ -39,3 +39,12 @@ a los hashes de Gitleaks y CycloneDX y al inventario de herramientas.
 | CIE-002.2 | Pruebas de CLI con dos procesos, rutas ausentes y representaciones alternativas |
 
 [Informe SG-7.2B](../reports/SG-7.2B_FSCA_CIE_IMPLEMENTATION_REPORT.md).
+
+## SG-FSCA-CIE-003
+
+| Requisito | Validación |
+| --- | --- |
+| CIE-003.1 | `confusables.py`, entradas MA oficiales, comparaciones multicaracter y vectores de normalización |
+| CIE-003.2 | `source_identity.py`, colisiones AST, aislamiento de ámbitos, variables, comandos y alias Bash |
+| CIE-003.3 | `test_source_identity.py`, contraste de offsets, evidencia sin grafías, reproducibilidad y budgets |
+| Distribución | Inspección de wheel y sdist, inventario CycloneDX y prueba de tablas desde la instalación independiente |

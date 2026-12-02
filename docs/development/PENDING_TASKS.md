@@ -22,3 +22,9 @@ hashes de herramientas de distribución por entorno.
 - Verificar los vectores normativos completos y añadir políticas para confusables y grafemas. La revisión bidi actual cubre balance de controles explícitos dentro de regiones léxicas.
 - Diseñar y aprobar la redacción con rangos antes de exponer observaciones por carácter. Mantener la GUI React y SITA fuera del incremento actual.
 - Derivar cobertura de sintaxis y reglas de sus propias ejecuciones y denominadores. La detección de una dependencia de parser solo expresa disponibilidad estimada.
+
+## Seguimiento de SG-FSCA-CIE-003
+
+- Ampliar cobertura de símbolos Python y Bash con ámbitos y reglas de resolución verificables.
+- Evaluar `bidiSkeleton`, perfiles de identificadores y clasificación normativa por scripts en un incremento propio.
+- Aprobar redacción y contrato antes de publicar grafías, comparaciones o hallazgos en formatos de reporte.
