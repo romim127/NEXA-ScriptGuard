@@ -15,6 +15,8 @@ RESOURCE_DIGESTS = {
     "PropertyValueAliases.txt": "440fd3e5460b9bfe31da67b6f923992e1989d31fe2ed91e091c4b8f8e2620bf9",
     "PropList.txt": "53d614508e2a0b2305a8aa21cd60d993de9326cdf65993660dfcce4503548583",
     "DerivedCoreProperties.txt": "39d35161f2954497f69e08bdb9e701493f476a3d30222de20028feda36c1dabd",
+    "confusables.txt": "95bd0aad6dced5ebc63436f459c06ab21a8d107cd842fb57f5c3a1e91bca8611",
+    "UnicodeData.txt": "ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f",
     "LICENSE.txt": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
 }
 
@@ -27,7 +29,7 @@ def verified_resource(name: str, data: bytes) -> bytes:
 
 def _records(name):
     with (_RESOURCE / name).open("rb") as stream:
-        data = verified_resource(name, stream.read(2 * 1024 * 1024 + 1))
+        data = verified_resource(name, stream.read(3 * 1024 * 1024 + 1))
     for line in data.decode("utf-8").splitlines():
         fields = line.partition("#")[0].strip()
         if fields:

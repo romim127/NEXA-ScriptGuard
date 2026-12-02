@@ -78,7 +78,7 @@ def python_bom(python, output):
         resource_paths = sorted(path for path in archive.namelist()
                                 if path.startswith("nexa_scriptguard/unicode_resources/16.0.0/")
                                 and path.endswith(".txt"))
-        if len(resource_paths) != 6:
+        if len(resource_paths) != 8:
             raise ValueError("Missing or unexpected Unicode distribution resources")
         for path in resource_paths:
             installed_components.append({

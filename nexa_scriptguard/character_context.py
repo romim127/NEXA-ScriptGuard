@@ -130,6 +130,15 @@ def _bash_nodes(data):
             raise ValueError("Unreliable Bash syntax region")
         kind = _BASH_KINDS.get(node.type)
         yield LexicalSpan(kind, node.start_byte, node.end_byte) if kind else None
+        if node.type == "command":
+            command = node.child_by_field_name("name")
+            if command is not None and data[command.start_byte:command.end_byte] == b"alias":
+                for argument in node.children_by_field_name("argument"):
+                    if argument.type in {"word", "concatenation"}:
+                        raw = data[argument.start_byte:argument.end_byte]
+                        name, separator, _ = raw.partition(b"=")
+                        if name and separator:
+                            yield LexicalSpan("alias", argument.start_byte, argument.start_byte + len(name))
         if cursor.goto_first_child():
             continue
         while not cursor.goto_next_sibling():
