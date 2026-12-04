@@ -82,3 +82,11 @@ La prueba local cubrió las 19.965 filas de `NormalizationTest.txt` con cinco in
 Python reconoce destinos de asignaciones directas en el módulo y funciones. Bash reconoce tokens de variables, comandos y alias de grafía estática. Las expresiones dinámicas, destinos compuestos, símbolos de clases o importaciones y muchos ámbitos quedan fuera de la comparación. Una coincidencia lógica indica similitud potencial, sin estimar apariencia visual, intención ni ataque. La cobertura corresponde al adaptador limitado. No se amplían CLI, API ni formatos públicos. [Resultados de distribución y regresión](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks)
 
 La auditoría de dependencias de este incremento detectó GHSA-ghv9-86vm-4v8m en `cross-spawn`, dependencia de desarrollo de ESLint. Se actualizó únicamente su resolución de 7.0.6 a 7.1.2 en el lockfile. [Aviso GHSA](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
+## SG-FSCA-CIE-004 — Evidencia y SITA
+
+Base `fea12613a12de37c2d03796a17e628e12b10bff7`. Se añadió un sobre optativo de evidencia interna al informe. La colisión semántica, la igualdad de skeleton, la posible confusión y la mezcla de sistemas de escritura son observaciones separadas. El contexto insuficiente y la evidencia no disponible se registran mediante conteo y cobertura, respectivamente. Los registros de esta etapa solo exponen metadatos a consumidores internos. Las grafías, los skeletons y las formas derivadas no se serializan.
+
+Política de emisión: retener observaciones como evidencia privada. Una eventual promoción a hallazgo requiere contexto verificable, corroboración independiente y un contrato de redacción aprobado. La similitud y la mezcla de scripts por sí solas no son vulnerabilidades. El puente SITA enlaza un destino exacto de una conclusión existente con una superficie y un límite de confianza ya registrados. Las conclusiones, CIA, severidad y referencias originales permanecen sin cambios.
+
+Se cubren offsets, deduplicación, secretos, colisión y similitud, contextos parciales, destino ajeno, evidencia truncada y paridad de exportación. El adaptador es optativo para preservar costos y contratos de los consumidores actuales. Conserva los límites de la fase previa y usa el tiempo restante del análisis. [Validación del PR #10](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks).

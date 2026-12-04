@@ -28,3 +28,8 @@ hashes de herramientas de distribución por entorno.
 - Ampliar cobertura de símbolos Python y Bash con ámbitos y reglas de resolución verificables.
 - Evaluar `bidiSkeleton`, perfiles de identificadores y clasificación normativa por scripts en un incremento propio.
 - Aprobar redacción y contrato antes de publicar grafías, comparaciones o hallazgos en formatos de reporte.
+
+## Seguimiento SG-FSCA-CIE-004
+
+- Antes de emitir hallazgos CIE públicos, aprobar una política de redacción y cualquier cambio de esquema.
+- Ampliar las asociaciones solo al incorporar evidencia estructural verificable de resolución del símbolo. Una referencia por coincidencia de rango no establece un vínculo causal.

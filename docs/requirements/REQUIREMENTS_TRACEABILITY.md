@@ -48,3 +48,11 @@ a los hashes de Gitleaks y CycloneDX y al inventario de herramientas.
 | CIE-003.2 | `source_identity.py`, colisiones AST, aislamiento de ámbitos, variables, comandos y alias Bash |
 | CIE-003.3 | `test_source_identity.py`, contraste de offsets, evidencia sin grafías, reproducibilidad y budgets |
 | Distribución | Inspección de wheel y sdist, inventario CycloneDX y prueba de tablas desde la instalación independiente |
+
+## SG-FSCA-CIE-004
+
+| Requisito | Evidencia |
+| --- | --- |
+| Metadatos y rangos exactos | `identity_evidence.py`, offsets multibyte, SHA e identificador determinista |
+| Corroboración independiente | `test_identity_evidence.py`, destino SITA exacto, destino ajeno y evidencia truncada |
+| Privacidad y contratos | `test_identity_evidence.py`, JSON y HTML idénticos y SARIF válido e idéntico con el adaptador activado |
