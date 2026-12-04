@@ -56,3 +56,12 @@ a los hashes de Gitleaks y CycloneDX y al inventario de herramientas.
 | Metadatos y rangos exactos | `identity_evidence.py`, offsets multibyte, SHA e identificador determinista |
 | Corroboración independiente | `test_identity_evidence.py`, destino SITA exacto, destino ajeno y evidencia truncada |
 | Privacidad y contratos | `test_identity_evidence.py`, JSON y HTML idénticos y SARIF válido e idéntico con el adaptador activado |
+
+## SG-FSCA-CIE-005
+
+| Requisito | Validación |
+| --- | --- |
+| Consulta privada con ámbito de objeto | `query_identity_evidence` y pruebas de SHA ajeno, registro ausente y frontera multibyte inválida |
+| Vistas redactadas antes de transformar | Pruebas con secretos, rutas, HTML, escapes de terminal, bidi e invisibles. Las cuatro representaciones reproducen solo el marcador |
+| Estados de presentación y SITA | Pruebas de cobertura parcial, colisión, inferencia, asociación exacta y evidencia truncada |
+| Compatibilidad pública | Comparación JSON, HTML y SARIF antes y después de la consulta |

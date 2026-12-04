@@ -90,3 +90,11 @@ Base `fea12613a12de37c2d03796a17e628e12b10bff7`. Se añadió un sobre optativo d
 Política de emisión: retener observaciones como evidencia privada. Una eventual promoción a hallazgo requiere contexto verificable, corroboración independiente y un contrato de redacción aprobado. La similitud y la mezcla de scripts por sí solas no son vulnerabilidades. El puente SITA enlaza un destino exacto de una conclusión existente con una superficie y un límite de confianza ya registrados. Las conclusiones, CIA, severidad y referencias originales permanecen sin cambios.
 
 Se cubren offsets, deduplicación, secretos, colisión y similitud, contextos parciales, destino ajeno, evidencia truncada y paridad de exportación. El adaptador es optativo para preservar costos y contratos de los consumidores actuales. Conserva los límites de la fase previa y usa el tiempo restante del análisis. [Validación del PR #10](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks).
+
+## SG-FSCA-CIE-005 — Presentación segura
+
+Base `ab016f350815d71b05b1f2789e2420afc0838ecd`. La consulta interna entrega una vista inmutable de una observación retenida y exige concordancia de objeto, procedencia y coordenadas. Conserva rangos originales, ubicación, ámbito, técnica, versión Unicode y referencias SITA asociadas. Las observaciones, la inferencia de posible confusión y las asociaciones conservan campos separados. La consulta no puede evaluar identidad visual a partir de igualdad binaria, NFKC o skeleton.
+
+La política de presentación retiene todas las grafías y entrega únicamente indicadores de presencia de controles e ignorables por ancla. Texto, hexadecimal, binario y escapes Unicode se construyen exclusivamente a partir de un marcador fijo tras la retención. Las pruebas usan contenido sintético con rutas, secretos, HTML activo, escapes de terminal e invisibles y validan la reconstrucción del marcador desde las vistas alternativas. También cubren multibyte, ámbito ajeno, cobertura parcial, truncamiento, estabilidad de resultados y equivalencia JSON, HTML y SARIF.
+
+El consumidor de confianza es responsable de autorizar el acceso al objeto. La consulta verifica el ámbito y no es un servicio de autenticación. El diseño no agrega rutas de API ni modifica los esquemas de salida. [Validación del PR #10](https://github.com/romim127/NEXA-ScriptGuard/pull/10/checks).
