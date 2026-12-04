@@ -68,6 +68,18 @@ def test_runtime(work):
     cli = subprocess.check_output([str(scripts / ("nexa-scriptguard" + suffix)), str(sample), "--view", "plain"],
                                   cwd=work, env=env)
     assert b"PY-001" in cli
+    unicode_summary = subprocess.check_output(
+        [str(scripts / ("nexa-scriptguard" + suffix)), str(sample), "--inspect-source", "--unicode-summary"],
+        cwd=work, env=env,
+    )
+    assert b"Unicode 16.0.0:" in unicode_summary and b"Latn:" in unicode_summary
+    assert b"Syntax and rules: not evaluated" in unicode_summary and b'eval("1+1")' not in unicode_summary
+    subprocess.run(
+        [sys.executable, "-I", "-c",
+         "from nexa_scriptguard.confusables import internal_skeleton; "
+         "assert internal_skeleton('m') == internal_skeleton('rn')"],
+        cwd=work, env=env, check=True,
+    )
     capture = work / "browser.txt"
     probe = work / "probe.py"
     probe.write_text(f"#!{sys.executable}\nimport os,sys\nfrom pathlib import Path\n"

@@ -1,6 +1,9 @@
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, TYPE_CHECKING
 from .impact import ImpactAnalysis, ImpactOmission
+
+if TYPE_CHECKING:
+    from .identity_evidence import IdentityEvidenceReport
 
 
 SCHEMA_VERSION = "1.0"
@@ -96,6 +99,7 @@ class AnalysisReport:
     analyzed_at_utc: str
     schema_version: str = SCHEMA_VERSION
     redaction_applied: bool = False
+    identity_evidence: "IdentityEvidenceReport | None" = field(default=None, repr=False, compare=False)
 
     def to_dict(self):
         return {

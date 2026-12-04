@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import zipfile
 from urllib.parse import quote
 from urllib.request import urlopen
 
@@ -48,7 +49,7 @@ def document(root, components, edges):
     }
 
 
-def python_bom(python):
+def python_bom(python, output):
     inspection = capture(str(python), "-m", "pip", "inspect", "--local")
     installed = {canonicalize_name(item["metadata"]["name"]): item["metadata"]
                  for item in inspection["installed"]}
@@ -69,9 +70,24 @@ def python_bom(python):
         edges[name] = {canonicalize_name(req.name) for req in requirements
                        if req.marker is None or req.marker.evaluate({**inspection["environment"], "extra": ""})}
         pending.extend(edges[name])
-    return document(components[root], [item for name, item in components.items() if name != root],
-                    {components[name]["bom-ref"]: [components[dep]["bom-ref"] for dep in deps]
-                     for name, deps in edges.items()})
+    installed_components = [item for name, item in components.items() if name != root]
+    references = {components[name]["bom-ref"]: [components[dep]["bom-ref"] for dep in deps]
+                  for name, deps in edges.items()}
+    wheel, = output.glob("*.whl")
+    with zipfile.ZipFile(wheel) as archive:
+        resource_paths = sorted(path for path in archive.namelist()
+                                if path.startswith("nexa_scriptguard/unicode_resources/16.0.0/")
+                                and path.endswith(".txt"))
+        if len(resource_paths) != 8:
+            raise ValueError("Missing or unexpected Unicode distribution resources")
+        for path in resource_paths:
+            installed_components.append({
+                "type": "file", "name": Path(path).name, "version": "16.0.0",
+                "bom-ref": path, "licenses": [{"license": {"name": "Unicode License V3"}}],
+                "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(archive.read(path)).hexdigest()}],
+            })
+        references[components[root]["bom-ref"]].extend(resource_paths)
+    return document(components[root], installed_components, references)
 
 
 def frontend_bom(build_inventory, licenses):
@@ -135,7 +151,8 @@ if __name__ == "__main__":
     distribution = Path("nexa_scriptguard/gui_assets/modern/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     validate = validator()
     for name, bom in {
-        "python-runtime": python_bom(args.python), "frontend-distributed": frontend_bom(inventory, distribution),
+        "python-runtime": python_bom(args.python, args.output),
+        "frontend-distributed": frontend_bom(inventory, distribution),
         "npm-development-build": inventory, "rust-helper": rust_bom(),
     }.items():
         validate.validate(bom)

@@ -25,13 +25,22 @@ def inspect(output):
     assert re.fullmatch(r"[0-9a-f]{40}", commit)
     shield = subprocess.check_output(["git", "show", f"{commit}:nexa_scriptguard/gui_assets/infinity-shield.svg"])
     required = {"analysis.py", "python_analysis.py", "bash.json", "python_rules.json", "impact.py",
+                "source_inspection.py", "source_coordinates.py", "character_context.py", "unicode_properties.py",
+                "confusables.py", "source_identity.py", "identity_evidence.py", "evidence_presentation.py",
                 "gui_assets/infinity-shield.svg", "gui_assets/modern/phase4.js",
                 "gui_assets/modern/phase4.css", "gui_assets/modern/THIRD_PARTY_LICENSES.md"}
+    unicode_dir = "nexa_scriptguard/unicode_resources/16.0.0"
+    unicode_files = {
+        f"{unicode_dir}/{name}": subprocess.check_output(["git", "show", f"{commit}:{unicode_dir}/{name}"])
+        for name in ("Scripts.txt", "ScriptExtensions.txt", "PropertyValueAliases.txt",
+                     "PropList.txt", "DerivedCoreProperties.txt", "UnicodeData.txt", "confusables.txt", "LICENSE.txt")
+    }
     with zipfile.ZipFile(wheel) as bundle:
         names = set(bundle.namelist())
         assert {"nexa_scriptguard/" + name for name in required} <= names
         assert bundle.read("nexa_scriptguard/gui_assets/infinity-shield.svg") == shield
         assert bundle.read("nexa_scriptguard/gui_assets/modern/phase4-infinity-shield.svg") == shield
+        assert all(bundle.read(name) == data for name, data in unicode_files.items())
         metadata, = (name.split("/")[0] for name in names if name.endswith(".dist-info/METADATA"))
         assert metadata + "/licenses/LICENSE" in names
         points = bundle.read(metadata + "/entry_points.txt").decode()
@@ -41,12 +50,15 @@ def inspect(output):
         payload = [bundle.read(name) for name in names]
         print(f"Wheel: {len(names)} entries, catalogs, SITA, GUI, shield, license and entry points verified.")
     with tarfile.open(sdist) as bundle:
-        names = [PurePosixPath(member.name).parts[1:] for member in bundle if member.isfile()]
+        members = {PurePosixPath(member.name).parts[1:]: member for member in bundle if member.isfile()}
+        names = set(members)
         roots = {"PKG-INFO", "LICENSE", "README.md", "README.en.md", "SECURITY.md", "CHANGELOG.md",
                  "setup.cfg", "pyproject.toml", "MANIFEST.in", "nexa_scriptguard",
                  "nexa_scriptguard.egg-info"}
         assert names and all(name and name[0] in roots for name in names)
         assert {("nexa_scriptguard", *PurePosixPath(name).parts) for name in required} <= set(names)
+        assert all(bundle.extractfile(members[PurePosixPath(name).parts]).read() == data
+                   for name, data in unicode_files.items())
         print(f"Sdist: {len(names)} files, no incomplete test tree.")
     with tarfile.open(output / "scriptguard-demo.tar.gz") as bundle:
         names = set(bundle.getnames())

@@ -17,3 +17,7 @@ consolidation report, not inferred from these requirements.
 Phase 5 keeps local runtime dependencies and limits. Static demo assets use a separate output and a CSP without connections. Browser-side analysis remains experimental. [ADR 0005](../decisions/ADR-0005-STATIC-DEMO-WASM-PROBE.md)
 
 SITA-03 requiere funcionamiento local dentro de los límites compartidos, sin ejecución y con rangos verificados sobre evidencia compartible. [Presupuestos](../architecture/SITA.md#presupuestos-y-validación).
+
+## Presupuestos de FSCA y CIE
+
+El índice aplica un cálculo conservador de memoria y un plazo por etapa. Contexto léxico tiene un límite de entrada de 256 KiB, sujeto al límite de memoria configurado, y controla elementos recorridos y tiempo. El analizador nativo puede asignar memoria antes de devolver el primer nodo. Las comparaciones y observaciones bidi por segmento tienen un límite explícito de tamaño.

@@ -20,6 +20,8 @@ from .reports import (
     validate_sarif,
 )
 from .rules import RULES_PATH
+from .source_inspection import covered_bytes, inspect_source
+from .unicode_properties import UCD_VERSION
 
 
 def _limits(args):
@@ -40,6 +42,14 @@ def _make_parser():
         description="Read-only static Bash and Python analyzer; inspected scripts are never executed."
     )
     parser.add_argument("script", type=Path)
+    parser.add_argument(
+        "--inspect-source", action="store_true",
+        help="Report byte and encoding metadata without parsing or displaying source text.",
+    )
+    parser.add_argument(
+        "--unicode-summary", action="store_true",
+        help="With --inspect-source, report aggregate Unicode properties from the pinned snapshot.",
+    )
     for output_format in ("json", "html", "sarif"):
         parser.add_argument("--" + output_format, dest=output_format + "_path", type=Path)
     parser.add_argument("--view", choices=("neon", "plain"), default="neon")
@@ -84,6 +94,8 @@ def _make_parser():
 def main(argv=None):
     parser = _make_parser()
     args = parser.parse_args(argv)
+    if args.unicode_summary and not args.inspect_source:
+        parser.error("--unicode-summary requires --inspect-source")
     try:
         limits = _limits(args)
     except ValueError as exc:
@@ -93,6 +105,8 @@ def main(argv=None):
         path for path in (args.json_path, args.html_path, args.sarif_path)
         if path is not None
     ]
+    if args.inspect_source and (output_paths or args.compat_heuristics or args.rust_helper or args.fail_on):
+        parser.error("--inspect-source cannot be combined with analysis options")
     try:
         destination_keys = []
         for path in output_paths:
@@ -101,6 +115,46 @@ def main(argv=None):
         if len(destination_keys) != len(set(destination_keys)):
             raise OutputError("Report output paths must be distinct")
         source = read_source(args.script, limits)
+        if args.inspect_source:
+            inspection = inspect_source(source, limits)
+            rows = [
+                f"SHA-256 {inspection.sha256} | {inspection.size} byte(s)",
+                f"Encoding: {inspection.encoding_status} ({inspection.encoding or 'undetermined'})",
+            ]
+            for label, spans in (
+                ("Read", inspection.read), ("Byte inspection", inspection.inspected),
+                ("Strict decoding", inspection.decoded),
+            ):
+                count = covered_bytes(spans, inspection.size)
+                coverage = "not applicable" if count is None else f"{count}/{inspection.size}"
+                rows.append(f"{label}: {coverage}")
+            if inspection.bom:
+                rows.append(f"BOM bytes: [0, {inspection.bom.end})")
+            if inspection.nul_byte_count is not None:
+                rows.append(f"Zero bytes: {inspection.nul_byte_count}")
+            if inspection.error:
+                rows.append(f"Decoding error bytes: [{inspection.error.start}, {inspection.error.end})")
+            if inspection.reason:
+                rows.append(inspection.reason)
+            summary = inspection.unicode_summary(limits.timeout_seconds) if args.unicode_summary else None
+            if args.unicode_summary:
+                if summary is None:
+                    rows.append("Unicode properties: not examined")
+                else:
+                    state = "complete" if summary.complete else "time budget reached"
+                    scripts = ", ".join(f"{script}: {count}" for script, count in summary.script_counts)
+                    rows.extend((
+                        f"Unicode {UCD_VERSION}: {summary.codepoints} code point(s) examined, {state}",
+                        f"Scripts (ISO 15924): {scripts or 'none'}",
+                        f"Bidi controls: {summary.bidi_controls}",
+                        f"Default ignorable: {summary.default_ignorable}",
+                    ))
+            rows.append("Syntax and rules: not evaluated")
+            terminal_output = "\n".join(rows) + "\n"
+            if len(terminal_output.encode("utf-8")) > limits.max_output_bytes:
+                raise OutputError(f"Terminal output exceeds the {limits.max_output_bytes}-byte limit")
+            sys.stdout.write(terminal_output)
+            return 3 if inspection.reason or (summary and not summary.complete) else 0
         rust_helper = (
             args.rust_helper.expanduser().resolve(strict=True)
             if args.rust_helper is not None else None
@@ -193,5 +247,9 @@ def main(argv=None):
             return 2
         return 0
     except (InputError, OutputError, OSError, ValueError) as exc:
-        print(f"NEXA ScriptGuard error: {exc}", file=sys.stderr)
+        if args.inspect_source and isinstance(exc, (InputError, OSError)) and not isinstance(exc, OutputError):
+            print("NEXA ScriptGuard error: source inspection could not read the input or its resources.",
+                  file=sys.stderr)
+        else:
+            print(f"NEXA ScriptGuard error: {exc}", file=sys.stderr)
         return 4

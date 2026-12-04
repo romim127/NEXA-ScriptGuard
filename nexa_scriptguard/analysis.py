@@ -37,12 +37,20 @@ def analyze(
     compatibility=False,
     rust_helper: Path | None = None,
     source: Source | None = None,
+    *,
+    _include_identity_evidence: bool = False,
 ):
     limits = limits or ScanLimits()
     started = time.monotonic()
     deadline = started + limits.timeout_seconds
+    if _include_identity_evidence and source is None:
+        source = read_source(path, limits)
     report = _analyze(path, limits, compatibility, rust_helper, source, deadline)
     enrich_report(report, deadline, limits)
+    if _include_identity_evidence:
+        from .identity_evidence import collect_identity
+
+        report.identity_evidence = collect_identity(report, source, deadline, limits)
     return report
 
 

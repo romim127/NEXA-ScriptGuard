@@ -34,6 +34,12 @@ Este roadmap registra trabajo incompleto, no capacidades anunciadas como termina
 
 ## Evaluación de hosting
 
+SG-7.2B incorpora FSCA y CIE antes de SG-7.3 (publicación web) y SG-7.4
+(prerelease). La inspección inicial de bytes, codificación y coordenadas
+se valida de manera independiente de SG-7.2. Los incrementos de
+caracteres, contexto, presentación y distribución tienen seguimiento en
+el [informe SG-7.2B](reports/SG-7.2B_FSCA_CIE_IMPLEMENTATION_REPORT.md).
+
 El estándar de arranque local conserva los lanzadores y el comando `RUN`
 durante la evolución del frontend. [NGI-STD-002](governance/NGI-STD-002_LOCAL_APPLICATION_LAUNCH_STANDARD.md)
 
